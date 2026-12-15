@@ -32,11 +32,14 @@ final class MenuVersion {
 		add_action( 'trashed_post', $queue );
 		add_action( 'set_object_terms', $queue );
 		add_action( 'edited_' . MenuType::SECTION, $queue );
-		add_action( 'updated_post_meta', static function ( $mid, $object_id ) use ( $queue ) {
+		$meta = static function ( $mid, $object_id ) use ( $queue ): void {
 			if ( MenuType::POST_TYPE === get_post_type( (int) $object_id ) ) {
 				$queue();
 			}
-		}, 10, 2 );
+		};
+		foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) as $hook ) {
+			add_action( $hook, $meta, 10, 2 );
+		}
 		add_action( 'update_option_empire_settings', $queue );
 		add_action( 'shutdown', static function (): void {
 			if ( self::$pending ) {
@@ -99,14 +102,23 @@ final class MenuVersion {
 		if ( is_array( $v ) && ! empty( $v['n'] ) && $v['hash'] === $hash ) {
 			return $v;
 		}
-		$n       = is_array( $v ) && ! empty( $v['n'] ) ? (int) $v['n'] + 1 : 1;
 		$history = is_array( $v ) && isset( $v['history'] ) ? (array) $v['history'] : array();
 		$now     = Time::now()->format( 'Y-m-d H:i' );
+		if ( is_array( $v ) && ! empty( $v['n'] ) && empty( $v['served'] ) ) {
+			// Nobody has downloaded the current version yet, so no copy of it
+			// is out there: keep its number and just restamp it. A run of
+			// edits then makes one new version, not one per edit.
+			$n = (int) $v['n'];
+			array_shift( $history );
+		} else {
+			$n = is_array( $v ) && ! empty( $v['n'] ) ? (int) $v['n'] + 1 : 1;
+		}
 		array_unshift( $history, array( 'n' => $n, 'updated' => $now ) );
 		$v = array(
 			'n'       => $n,
 			'hash'    => $hash,
 			'updated' => $now,
+			'served'  => false,
 			'history' => array_slice( $history, 0, 20 ),
 		);
 		update_option( self::OPTION, $v, false );
@@ -115,6 +127,18 @@ final class MenuVersion {
 			wp_schedule_single_event( time() + 10, MenuPdf::BUILD_HOOK );
 		}
 		return $v;
+	}
+
+	/**
+	 * Note that the current version has been handed out (downloaded or
+	 * printed), so the next change gets a new number.
+	 */
+	public static function mark_served(): void {
+		$v = get_option( self::OPTION );
+		if ( is_array( $v ) && ! empty( $v['n'] ) && empty( $v['served'] ) ) {
+			$v['served'] = true;
+			update_option( self::OPTION, $v, false );
+		}
 	}
 
 	/** "15 December 2026" / "15 décembre 2026" */

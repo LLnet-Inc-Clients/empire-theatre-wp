@@ -60,7 +60,9 @@ final class MenuPdf {
 	}
 
 	private static function path( string $lang, array $v ): string {
-		$tpl = substr( sha1( EMPIRE_VERSION . '|' . self::TEMPLATE_REV ), 0, 8 );
+		// The menu's own hash too: a version not yet downloaded keeps its
+		// number when it changes (see MenuVersion::sync()).
+		$tpl = substr( sha1( EMPIRE_VERSION . '|' . self::TEMPLATE_REV . '|' . ( $v['hash'] ?? '' ) ), 0, 12 );
 		return self::dir() . '/menu-v' . (int) $v['n'] . '-' . $lang . '-' . $tpl . '.pdf';
 	}
 
@@ -96,6 +98,7 @@ final class MenuPdf {
 			error_log( 'Empire menu PDF: ' . $e->getMessage() ); // phpcs:ignore
 			wp_die( esc_html( I18n::t( 'The printable menu is being updated. Please try again in a minute.' ) ), '', array( 'response' => 503 ) );
 		}
+		MenuVersion::mark_served();
 		$v    = MenuVersion::current();
 		$etag = '"' . basename( $path, '.pdf' ) . '"';
 		status_header( 200 );

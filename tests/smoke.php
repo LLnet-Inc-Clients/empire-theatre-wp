@@ -199,13 +199,18 @@ $ok( ! is_wp_error( $ov ), 'get-overview' );
 echo "Printed menu\n";
 wp_set_current_user( 1 );
 $v1 = \Empire\Menu\MenuVersion::sync();
+\Empire\Menu\MenuVersion::mark_served(); // As if someone downloaded it.
 $run( 'empire/set-sold-out', array( 'item' => 'Fries', 'sold_out' => true ) );
 $v2 = \Empire\Menu\MenuVersion::sync();
 $ok( $v1['n'] === $v2['n'], 'sold out does not change the menu version' );
 $run( 'empire/set-sold-out', array( 'item' => 'Fries', 'sold_out' => false ) );
 $run( 'empire/save-menu-item', array( 'item' => 'Kids cone', 'price' => 3.25 ) );
 $v3 = \Empire\Menu\MenuVersion::sync();
-$ok( $v3['n'] === $v1['n'] + 1, 'a price change starts a new menu version' );
+$ok( $v3['n'] === $v1['n'] + 1, 'a price change after a download starts a new menu version' );
+$run( 'empire/save-menu-item', array( 'item' => 'Kids cone', 'description' => 'Vanilla or chocolate.' ) );
+$v4 = \Empire\Menu\MenuVersion::sync();
+$ok( $v4['n'] === $v3['n'] && $v4['hash'] !== $v3['hash'], 'edits before anyone downloads keep the version number' );
+$v3 = $v4;
 foreach ( array( 'en', 'fr' ) as $lang ) {
 	$pdf = \Empire\Menu\MenuPdf::file( $lang );
 	$ok( is_file( $pdf ) && '%PDF' === file_get_contents( $pdf, false, null, 0, 4 ), "menu PDF ($lang) builds" ); // phpcs:ignore
