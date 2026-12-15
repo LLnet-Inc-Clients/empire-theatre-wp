@@ -34,6 +34,7 @@ final class FilmType {
 		'imdb_id'      => array( 'string', 'IMDb id (tt…).' ),
 		'facebook'     => array( 'string', 'Ready-to-post Facebook text.' ),
 		'poster_alt'   => array( 'string', 'Alt text for the poster.' ),
+		'poster_alt_fr' => array( 'string', 'French alt text for the poster (also stored on the poster image).' ),
 		'ticket_url'   => array( 'string', 'Reserved for online ticket sales.' ),
 		'announce'     => array( 'boolean', 'List under Coming Soon before showtimes are set.' ),
 	);

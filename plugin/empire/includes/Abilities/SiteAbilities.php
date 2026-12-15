@@ -11,7 +11,9 @@ use Empire\Audit;
 use Empire\Events;
 use Empire\Films\Films;
 use Empire\Films\Showtimes;
+use Empire\Films\FilmType;
 use Empire\I18n;
+use Empire\ImageAlt;
 use Empire\Menu\Menu;
 use Empire\Settings;
 use Empire\Setup;
@@ -185,6 +187,25 @@ final class SiteAbilities {
 				'readonly'    => true,
 				'input'       => array( 'limit' => S::int( 'How many (default 20).', array( 'minimum' => 1, 'maximum' => 200 ) ) ),
 				'run'         => static fn( $in ) => array( 'changes' => Audit::recent( (int) ( $in['limit'] ?? 20 ) ) ),
+			),
+			'empire/list-images'       => array(
+				'label'       => 'List images',
+				'description' => 'Images in the media library with their English and French alt text (alt, alt_fr) and the film or page they belong to. missing_fr true lists only images with no French alt text.',
+				'readonly'    => true,
+				'input'       => array( 'missing_fr' => S::bool( 'Only images with no French alt text.' ) ),
+				'run'         => static fn( $in ) => array( 'images' => ImageAlt::list( ! empty( $in['missing_fr'] ) ) ),
+			),
+			'empire/set-image-alt'     => array(
+				'label'       => 'Set an image\'s alt text',
+				'description' => 'Set the English and/or French alt text of an image: a short description for blind visitors of what the picture shows. The French text is read on /fr/ pages; an image without one keeps its English text there. For a film poster this also updates the film. Write the French yourself (Canadian French) from the English and the picture.',
+				'idempotent'  => true,
+				'input'       => array(
+					'image'  => S::int( 'Image (attachment) id, from list-images.' ),
+					'alt'    => S::str( 'English alt text. Leave out to keep it.', array( 'maxLength' => 300 ) ),
+					'alt_fr' => S::str( 'French alt text. Leave out to keep it; empty clears it.', array( 'maxLength' => 300 ) ),
+				),
+				'required'    => array( 'image' ),
+				'run'         => array( self::class, 'image_alt' ),
 			),
 			'empire/set-page-french'   => array(
 				'label'       => 'Set a page\'s French version',
@@ -506,6 +527,35 @@ final class SiteAbilities {
 		}
 		Audit::log( 'page_french', 'page', $id, 'French version saved' );
 		return array( 'page' => $id, 'fr_url' => I18n::url( get_permalink( $id ), 'fr' ) );
+	}
+
+	public static function image_alt( array $in ): array {
+		$id = (int) $in['image'];
+		if ( ! ImageAlt::is_image( $id ) ) {
+			throw new \RuntimeException( 'That id is not an image in the media library.' );
+		}
+		if ( ! isset( $in['alt'] ) && ! isset( $in['alt_fr'] ) ) {
+			throw new \InvalidArgumentException( 'Give alt, alt_fr or both.' );
+		}
+		if ( isset( $in['alt'] ) && '' === trim( (string) $in['alt'] ) ) {
+			throw new \InvalidArgumentException( 'Every image needs English alt text: alt can\'t be empty.' );
+		}
+		ImageAlt::set( $id, $in['alt'] ?? null, $in['alt_fr'] ?? null );
+		// A film's poster: keep the film's own copy in step.
+		$film = (int) wp_get_post_parent_id( $id );
+		if ( $film && FilmType::POST_TYPE === get_post_type( $film ) && (int) get_post_thumbnail_id( $film ) === $id ) {
+			update_post_meta( $film, '_empire_poster_alt', ImageAlt::en( $id ) );
+			update_post_meta( $film, '_empire_poster_alt_fr', ImageAlt::fr( $id ) );
+		} else {
+			$film = 0;
+		}
+		Audit::log( 'image_alt', 'media', $id, 'Alt text set (' . implode( ', ', array_keys( array_intersect_key( $in, array( 'alt' => 1, 'alt_fr' => 1 ) ) ) ) . ')' );
+		return array(
+			'image'  => $id,
+			'alt'    => ImageAlt::en( $id ),
+			'alt_fr' => ImageAlt::fr( $id ),
+			'film'   => $film ?: null,
+		);
 	}
 
 	public static function cree_label( array $in ): array {

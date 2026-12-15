@@ -72,6 +72,11 @@ $ok( $ff && 'In French' === \Empire\Films\Films::language_label( $ff, 'en' ) && 
 $other = $run( 'empire/add-film', array( 'title' => 'Otra', 'language' => 'other', 'dry_run' => true ) );
 $ok( is_wp_error( $other ), 'language other without a note is refused' );
 
+// French alt text for images.
+$imgs = $run( 'empire/list-images', array( 'missing_fr' => true ) );
+$ok( is_array( $imgs ) && isset( $imgs['images'] ), 'list-images answers' );
+$ok( is_wp_error( $run( 'empire/set-image-alt', array( 'image' => (int) $french['film_id'], 'alt_fr' => 'Non' ) ) ), 'set-image-alt refuses a film id (not an image)' );
+
 $soon = $run( 'empire/add-film', array( 'title' => 'Coming Attraction', 'rating' => 'G', 'start_date' => $day( 20 ), 'publish' => true ) );
 $ok( ! is_wp_error( $soon ) && 'coming_soon' === $soon['lifecycle'], 'a future film is coming soon' );
 

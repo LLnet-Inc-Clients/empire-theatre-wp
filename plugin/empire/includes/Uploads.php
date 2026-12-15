@@ -24,7 +24,7 @@ final class Uploads {
 	}
 
 	/** @param string $kind poster | menu_photo | event_image */
-	public static function create_link( string $kind, int $object_id, string $alt = '' ): string {
+	public static function create_link( string $kind, int $object_id, string $alt = '', string $alt_fr = '' ): string {
 		$token = bin2hex( random_bytes( 16 ) );
 		set_transient(
 			'empire_up_' . $token,
@@ -32,6 +32,7 @@ final class Uploads {
 				'kind'   => $kind,
 				'id'     => $object_id,
 				'alt'    => $alt,
+				'alt_fr' => $alt_fr,
 				'user'   => get_current_user_id(),
 			),
 			self::TTL
@@ -70,11 +71,11 @@ final class Uploads {
 			delete_transient( 'empire_up_' . $token );
 			Audit::$source = 'upload-link';
 			if ( 'poster' === $job['kind'] ) {
-				Films::attach_poster( (int) $job['id'], (int) $att, (string) $job['alt'] );
+				Films::attach_poster( (int) $job['id'], (int) $att, (string) $job['alt'], (string) ( $job['alt_fr'] ?? '' ) );
 			} else {
 				set_post_thumbnail( (int) $job['id'], (int) $att );
 				$alt = (string) $job['alt'] ?: $title;
-				update_post_meta( (int) $att, '_wp_attachment_image_alt', sanitize_text_field( $alt ) );
+				ImageAlt::set( (int) $att, $alt, (string) ( $job['alt_fr'] ?? '' ) );
 				Audit::log( 'set_photo', $job['kind'], (int) $job['id'], 'Photo set by upload link' );
 			}
 			self::page( 'Done! The picture for “' . $title . '” is saved. You can close this page and tell Claude it’s uploaded.' );

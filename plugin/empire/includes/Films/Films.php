@@ -8,6 +8,7 @@
 namespace Empire\Films;
 
 use Empire\Audit;
+use Empire\ImageAlt;
 use Empire\Settings;
 use Empire\Util\Money;
 use Empire\Util\Time;
@@ -260,6 +261,11 @@ final class Films {
 		if ( isset( $in['genres'] ) ) {
 			wp_set_post_terms( $id, array_map( 'sanitize_text_field', (array) $in['genres'] ), FilmType::GENRE );
 		}
+		// Keep the poster image's own alt text in step: /fr/ pages read the French one from it.
+		$poster = (int) get_post_thumbnail_id( $id );
+		if ( $poster && ( isset( $in['poster_alt'] ) || isset( $in['poster_alt_fr'] ) ) ) {
+			ImageAlt::set( $poster, isset( $in['poster_alt'] ) ? (string) $in['poster_alt'] : null, isset( $in['poster_alt_fr'] ) ? (string) $in['poster_alt_fr'] : null );
+		}
 		update_post_meta( $id, '_empire_facebook', self::facebook_text( $id ) );
 		return $id;
 	}
@@ -277,7 +283,7 @@ final class Films {
 	 *
 	 * @return int|\WP_Error Attachment id.
 	 */
-	public static function sideload_poster( int $id, string $url, string $alt = '' ) {
+	public static function sideload_poster( int $id, string $url, string $alt = '', string $alt_fr = '' ) {
 		if ( ! wp_http_validate_url( $url ) || 'https' !== wp_parse_url( $url, PHP_URL_SCHEME ) ) {
 			return new \WP_Error( 'empire_bad_url', 'The poster must be a public https link to an image.' );
 		}
@@ -304,15 +310,23 @@ final class Films {
 			wp_delete_file( $tmp );
 			return $att;
 		}
-		self::attach_poster( $id, (int) $att, $alt );
+		self::attach_poster( $id, (int) $att, $alt, $alt_fr );
 		return (int) $att;
 	}
 
-	public static function attach_poster( int $id, int $attachment_id, string $alt = '' ): void {
+	/**
+	 * Make an image the film's poster, with its alt text. A new poster gets
+	 * new alt text: with none given, "Poster for …" and "Affiche de …".
+	 */
+	public static function attach_poster( int $id, int $attachment_id, string $alt = '', string $alt_fr = '' ): void {
 		set_post_thumbnail( $id, $attachment_id );
-		$alt = $alt ?: sprintf( 'Poster for %s', self::title( $id ) );
-		update_post_meta( $attachment_id, '_wp_attachment_image_alt', sanitize_text_field( $alt ) );
+		if ( '' === trim( $alt ) ) {
+			$alt    = sprintf( 'Poster for %s', self::title( $id ) );
+			$alt_fr = $alt_fr ?: sprintf( 'Affiche de %s', self::title( $id ) );
+		}
+		ImageAlt::set( $attachment_id, $alt, $alt_fr );
 		update_post_meta( $id, '_empire_poster_alt', sanitize_text_field( $alt ) );
+		update_post_meta( $id, '_empire_poster_alt_fr', sanitize_text_field( $alt_fr ) );
 		Audit::log( 'set_poster', 'film', $id, 'Poster set (attachment ' . $attachment_id . ')' );
 	}
 

@@ -23,7 +23,7 @@ Start with `empire/get-overview`.
 
 - **Films:** list-films, get-film, add-film, update-film, set-showtimes, set-showtime-status, publish-film, remove-film, get-upload-link, get-facebook-post
 - **Menu:** list-menu, set-menu-price, set-sold-out, save-menu-item, set-daily-special
-- **Site:** get-site-info, set-hours, set-holiday-hours, post-notice, clear-notice, set-ticket-price, set-ticket-rules, set-business-info, set-offering, list-events, save-event, get-activity
+- **Site:** get-site-info, set-hours, set-holiday-hours, post-notice, clear-notice, set-ticket-price, set-ticket-rules, set-business-info, set-offering, list-events, save-event, get-activity, list-images, set-image-alt
 - **Orders:** list-orders, get-order, accept-order, decline-order, update-order, pause-orders, resume-orders, set-ordering
 - **Developer only:** setup-pages, set-page-french, set-cree-label
 

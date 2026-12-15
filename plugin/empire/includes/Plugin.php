@@ -44,6 +44,7 @@ final class Plugin {
 		);
 		add_filter( 'wp_editor_set_quality', static fn( $q, $mime = '' ) => in_array( $mime, array( 'image/jpeg', 'image/webp' ), true ) ? 70 : $q, 10, 2 );
 		I18n::register();
+		ImageAlt::register();
 		Admin\Admin::register();
 	}
 }
