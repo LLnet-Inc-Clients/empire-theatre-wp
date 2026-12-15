@@ -65,7 +65,10 @@ final class Head {
 	}
 
 	public static function title( array $parts ): array {
-		if ( 'fr' === View::lang() && is_singular() && ! is_singular( FilmType::POST_TYPE ) ) { // A film keeps the title of the version shown.
+		// On the home page WordPress's title is the site name alone: keep it (a
+		// French page name there would replace the site name, e.g. "Accueil").
+		// A film keeps the title of the version shown.
+		if ( 'fr' === View::lang() && is_singular() && ! is_front_page() && ! is_singular( FilmType::POST_TYPE ) ) {
 			$id = get_queried_object_id();
 			$fr = (string) get_post_meta( $id, '_empire_title_fr', true ); // Same key for pages and events.
 			if ( $fr ) {
