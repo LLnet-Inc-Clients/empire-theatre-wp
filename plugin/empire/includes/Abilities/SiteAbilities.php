@@ -8,6 +8,7 @@
 namespace Empire\Abilities;
 
 use Empire\Audit;
+use Empire\Blocks\View;
 use Empire\Events;
 use Empire\Films\Films;
 use Empire\Films\Showtimes;
@@ -154,6 +155,27 @@ final class SiteAbilities {
 				'required'    => array( 'key' ),
 				'run'         => array( self::class, 'offering' ),
 			),
+			'empire/set-story'         => array(
+				'label'       => 'Change the Our story page',
+				'description' => 'Change the text or photos of the Our story page (the history of the Empire). Separate paragraphs with a blank line. Give French text whenever English text changes. Only fields given change.',
+				'cap'         => 'empire_manage',
+				'idempotent'  => true,
+				'input'       => array(
+					'intro'    => S::text( 'English introduction, one or two sentences.', 600 ),
+					'intro_fr' => S::text( 'French introduction.', 600 ),
+					'title'    => S::str( 'English title of the history article.', array( 'maxLength' => 160 ) ),
+					'title_fr' => S::str( 'French title of the history article.', array( 'maxLength' => 160 ) ),
+					'body'     => S::text( 'The history in English.', 30000 ),
+					'body_fr'  => S::text( 'The history in French.', 30000 ),
+					'credit'   => S::str( 'Who wrote the history.', array( 'maxLength' => 120 ) ),
+					'today'    => S::text( 'English: the Empire today.', 3000 ),
+					'today_fr' => S::text( 'French: the Empire today.', 3000 ),
+					'image_id' => S::int( 'Main photo id; 0 removes it.', array( 'minimum' => 0 ) ),
+					'gallery'  => S::list_of( S::int( 'Photo id.', array( 'minimum' => 1 ) ), 'Photo row, in order. Replaces the current row.', 8 ),
+					'scans'    => S::list_of( S::int( 'Image id.', array( 'minimum' => 1 ) ), 'Images of the original article, in page order.', 6 ),
+				),
+				'run'         => array( self::class, 'story' ),
+			),
 			'empire/list-events'       => array(
 				'label'       => 'List events',
 				'description' => 'Upcoming live shows, stand-up and special events, with ids.',
@@ -222,7 +244,7 @@ final class SiteAbilities {
 			),
 			'empire/setup-pages'       => array(
 				'label'       => 'Set up the site pages',
-				'description' => 'Create the public pages (home, movies, live events, menu, parties, visit, order, privacy) from Empire blocks, make Home the front page and put the Empire header and footer in the theme. Existing pages are kept unless refresh is true. For the developer\'s Claude, not the owner.',
+				'description' => 'Create the public pages (home, movies, live events, menu, parties, visit, order, privacy, our story) from Empire blocks, make Home the front page and put the Empire header and footer in the theme. Existing pages are kept unless refresh is true. For the developer\'s Claude, not the owner.',
 				'cap'         => 'empire_manage_settings',
 				'idempotent'  => true,
 				'input'       => array( 'refresh' => S::bool( 'Rewrite the content of pages that already exist.' ) ),
@@ -482,6 +504,38 @@ final class SiteAbilities {
 		}
 		Audit::log( 'offering', 'settings', 0, 'Changed ' . $key . ': ' . implode( ', ', array_diff( array_keys( $in ), array( 'key' ) ) ) );
 		return array( 'key' => $key, 'offering' => $o, 'donate_url' => Settings::get( 'business.donate_url' ) );
+	}
+
+	public static function story( array $in ): array {
+		$s = (array) Settings::get( 'story', array() );
+		foreach ( array( 'title', 'title_fr', 'credit' ) as $k ) {
+			if ( isset( $in[ $k ] ) ) {
+				$s[ $k ] = sanitize_text_field( $in[ $k ] );
+			}
+		}
+		foreach ( array( 'intro', 'intro_fr', 'body', 'body_fr', 'today', 'today_fr' ) as $k ) {
+			if ( isset( $in[ $k ] ) ) {
+				$s[ $k ] = trim( sanitize_textarea_field( $in[ $k ] ) );
+			}
+		}
+		$image = static function ( $id ): int {
+			$id = (int) $id;
+			if ( $id && ! wp_attachment_is_image( $id ) ) {
+				throw new \InvalidArgumentException( 'Not an image in the media library: ' . $id );
+			}
+			return $id;
+		};
+		if ( isset( $in['image_id'] ) ) {
+			$s['image_id'] = $image( $in['image_id'] );
+		}
+		foreach ( array( 'gallery', 'scans' ) as $k ) {
+			if ( isset( $in[ $k ] ) ) {
+				$s[ $k ] = array_values( array_filter( array_map( $image, (array) $in[ $k ] ) ) );
+			}
+		}
+		Settings::set( 'story', $s );
+		Audit::log( 'story', 'settings', 0, 'Changed our story: ' . implode( ', ', array_keys( $in ) ) );
+		return array( 'story' => $s, 'url' => View::page_url( 'story', 'en' ), 'url_fr' => View::page_url( 'story', 'fr' ) );
 	}
 
 	public static function list_events(): array {

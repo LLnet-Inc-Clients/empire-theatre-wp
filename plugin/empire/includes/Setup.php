@@ -47,6 +47,7 @@ final class Setup {
 			'visit'   => array( 'Visit us', 'Nous visiter', 'empire-page', $b( 'visit', array( 'heading' => false ) ) . $b( 'hours' ) . $b( 'ticket-prices' ) ),
 			'order'   => array( 'Order for pickup', 'Commander pour emporter', 'empire-page', $b( 'order' ) ),
 			'privacy' => array( 'Privacy', 'Confidentialité', 'empire-page', $b( 'privacy' ) ),
+			'story'   => array( 'Our story', 'Notre histoire', 'empire-page', $b( 'story' ) ),
 		);
 	}
 

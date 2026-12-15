@@ -237,7 +237,12 @@ $ok( ! is_wp_error( $setup ) && 'kept' === $setup['movies']['status'], 'setup-pa
 $off = $run( 'empire/set-offering', array( 'key' => 'arcade', 'text' => 'Ten machines.', 'text_fr' => 'Dix machines.' ) );
 $ok( ! is_wp_error( $off ) && 'Ten machines.' === \Empire\Settings::get( 'offerings.arcade.text' ) && \Empire\Settings::get( 'offerings.birthday.title' ), 'set-offering changes one listing only' );
 $ok( is_wp_error( $run( 'empire/set-offering', array( 'key' => 'arcade', 'image_id' => 999999 ) ) ), 'set-offering refuses a missing photo' );
-foreach ( array( '' => 'Movies, dinner', 'fr/' => 'Cinéma, repas', 'fr/movies/' => 'À l’affiche', 'parties/' => 'Ten machines.', 'privacy/' => 'How long we keep it' ) as $path => $needle ) {
+$ok( 'call' === \Empire\Settings::get( 'offerings.catering.action' ), 'the catering listing exists' );
+$story = $run( 'empire/set-story', array( 'title' => 'A test history', 'body' => "First paragraph.\n\nSecond paragraph.", 'body_fr' => "Premier paragraphe.\n\nDeuxième.", 'credit' => 'A. Writer' ) );
+$ok( ! is_wp_error( $story ) && 'A test history' === \Empire\Settings::get( 'story.title' ) && ! empty( $story['url_fr'] ), 'set-story saves the story' );
+$ok( is_wp_error( $run( 'empire/set-story', array( 'image_id' => 999999 ) ) ), 'set-story refuses a missing photo' );
+$ok( ! is_wp_error( $setup ) && ! empty( $setup['story']['id'] ), 'setup-pages makes the story page' );
+foreach ( array( '' => 'Movies, dinner', 'fr/' => 'Cinéma, repas', 'fr/movies/' => 'À l’affiche', 'parties/' => 'Ten machines.', 'privacy/' => 'How long we keep it', 'our-story/' => 'Second paragraph.', 'fr/our-story/' => 'Premier paragraphe.' ) as $path => $needle ) {
 	$res  = wp_remote_get( home_url( '/' . $path ), array( 'redirection' => 0, 'timeout' => 20 ) );
 	$code = wp_remote_retrieve_response_code( $res );
 	$ok( 200 === $code && false !== strpos( wp_remote_retrieve_body( $res ), $needle ), "GET /$path → 200 with “{$needle}”" . ( 200 === $code ? '' : " (got $code)" ) );

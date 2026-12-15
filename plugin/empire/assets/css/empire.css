@@ -344,6 +344,25 @@
 
 /* Visit */
 .empire-visit p{margin:0}
+.empire-visit__img{width:100%;max-width:760px;aspect-ratio:3/2;object-fit:cover;border-radius:var(--e-r);display:block}
+
+/* Our story */
+.empire-story{display:flex;flex-direction:column;gap:40px}
+.empire-story__lead{background:var(--e-pink);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
+.empire-story__lead.is-plain{grid-template-columns:1fr}
+.empire-story__img{width:100%;height:100%!important;min-height:260px;max-height:520px;object-fit:cover;display:block}
+.empire-story__lead .empire-stack{padding:32px 40px}
+.empire-story__lead .empire-lead p{margin:0;font-size:inherit}
+.empire-story__article,.empire-story__today{max-width:720px}
+.empire-story__article p,.empire-story__today p{margin:0 0 14px}
+.empire-story__byline{font-size:15px!important;margin:-4px 0 20px!important}
+.empire-story__today{border-top:4px solid var(--e-gold);padding-top:24px}
+.empire-story__gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.empire-story__gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.empire-story__scans ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:16px}
+.empire-story__scans a{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px;text-decoration:none}
+.empire-story__scans img{width:160px;height:auto;border:1px solid var(--e-border);border-radius:6px;display:block}
+@media (max-width:760px){.empire-story__lead{grid-template-columns:1fr}.empire-story__lead .empire-stack{padding:24px}.empire-story__img{max-height:340px}}
 
 /* Logo on its own */
 .empire-logo-link{display:inline-flex}

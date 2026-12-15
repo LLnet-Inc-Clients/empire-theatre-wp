@@ -131,6 +131,7 @@ final class Settings {
 				'visit'   => 'visit',
 				'order'   => 'order',
 				'privacy' => 'privacy',
+				'story'   => 'our-story',
 			),
 			// What the parties page offers. Keyed, so a stored change merges per offering.
 			'offerings' => array(
@@ -140,7 +141,23 @@ final class Settings {
 				'live'              => array( 'title' => 'Live shows', 'title_fr' => 'Spectacles', 'text' => 'Comedy, music and more on our stage.', 'text_fr' => 'Humour, musique et plus encore sur notre scène.', 'action' => 'events', 'image_id' => 0, 'show' => true ),
 				'arcade'            => array( 'title' => 'Arcade', 'title_fr' => 'Arcade', 'text' => 'Arcade games for all ages.', 'text_fr' => 'Des jeux d\'arcade pour tous les âges.', 'action' => 'none', 'image_id' => 0, 'show' => true ),
 				'gift_cards'        => array( 'title' => 'Gift cards', 'title_fr' => 'Cartes-cadeaux', 'text' => 'Ask for one at the counter.', 'text_fr' => 'Demandez-en une au comptoir.', 'action' => 'none', 'image_id' => 0, 'show' => true ),
+				'catering'          => array( 'title' => 'Catering', 'title_fr' => 'Service de traiteur', 'text' => 'Empire Eats caters small private events. Call to ask.', 'text_fr' => 'Empire Eats offre un service de traiteur pour les petits événements privés. Appelez-nous.', 'action' => 'call', 'image_id' => 0, 'show' => true ),
 				'donate'            => array( 'title' => 'Support the Empire', 'title_fr' => 'Soutenez l\'Empire', 'text' => 'Help us continue to provide entertainment for northern Ontario.', 'text_fr' => 'Aidez-nous à continuer d\'offrir du divertissement au Nord de l\'Ontario.', 'action' => 'donate', 'image_id' => 0, 'show' => true ),
+			),
+			// The "Our story" page (empire/story). Paragraphs are separated by blank lines.
+			'story'    => array(
+				'intro'    => '',
+				'intro_fr' => '',
+				'title'    => '',
+				'title_fr' => '',
+				'body'     => '',
+				'body_fr'  => '',
+				'credit'   => '',
+				'today'    => '',
+				'today_fr' => '',
+				'image_id' => 0,
+				'gallery'  => array(),
+				'scans'    => array(),
 			),
 			// How long customer details are kept (see Privacy::cleanup).
 			'privacy'  => array( 'order_days' => 180 ),

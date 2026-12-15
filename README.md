@@ -23,7 +23,7 @@ Start with `empire/get-overview`.
 
 - **Films:** list-films, get-film, add-film, update-film, set-showtimes, set-showtime-status, publish-film, remove-film, get-upload-link, get-facebook-post
 - **Menu:** list-menu, set-menu-price, set-sold-out, save-menu-item (with `photo`), set-daily-special, set-flavours, get-menu-pdf
-- **Site:** get-site-info, set-hours, set-holiday-hours, post-notice, clear-notice, set-ticket-price, set-ticket-rules, set-business-info, set-offering, list-events, save-event, get-activity, list-images, set-image-alt
+- **Site:** get-site-info, set-hours, set-holiday-hours, post-notice, clear-notice, set-ticket-price, set-ticket-rules, set-business-info, set-offering, set-story, list-events, save-event, get-activity, list-images, set-image-alt
 - **Orders:** list-orders, get-order, accept-order, decline-order, update-order, pause-orders, resume-orders, set-ordering
 - **Developer only:** setup-pages, set-page-french, set-cree-label
 
@@ -35,7 +35,7 @@ The `empire_manager` role has all three plus uploads, for an owner account that 
 Site header, footer, logo, language switch, notices, home banner, checkered strip, live event
 banner, live events, event details, ticket prices, visit us, opening hours, this week at the
 movies, films, film details, showtimes, tell me when it opens, from the kitchen, ice cream
-window, menu, order for pickup, parties and more, section heading, privacy policy.
+window, menu, order for pickup, parties and more, our story, section heading, privacy policy.
 
 Every block renders on the server in the visitor’s language (`/fr/` prefix for French).
 Moose Cree (`/crm/`) appears only once labels are verified by a fluent speaker.
@@ -59,6 +59,15 @@ Version 3”). Anyone can download or print it, and it is always the current men
   the folder as is) and loaded only to build a PDF. Rebuild it with `./bin/vendor.sh`, which
   installs from `composer.lock` and drops what the zip doesn’t need (tests, docs, the DejaVu
   fonts). The PDF fonts are subset Inter and Archivo Black in `assets/fonts/pdf/`.
+
+## Our story
+
+`/our-story/` (French `/fr/our-story/`) tells the theatre’s history. The text lives in the
+`story` setting, not in the page, so `empire/set-story` changes it without a release: intro,
+title, body and “The Empire today”, each with a `_fr` version, plus the credit, a lead photo,
+a photo row (`gallery`) and the scans of the original article (`scans`). Paragraphs are
+separated by a blank line. English pages credit the translation and link to the French
+original. The footer links to the page, and the Visit page’s photo links to it too.
 
 ## Feeds and SEO
 
