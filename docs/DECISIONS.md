@@ -34,7 +34,7 @@ Confirm or provide:
 - [ ] Matinee rule (placeholder: shows starting before 6 pm).
 - [ ] Number of seats.
 - [ ] Public email address.
-- [ ] The email for order alerts. Owner: Jean (developer, 2026-12-15); full name to confirm.
+- [ ] The email for order alerts. (Owner: Jean-François, per the developer, 2026-12-15.)
 - [ ] Facebook / Instagram links.
 - [ ] Is the GoFundMe still active?
 - [ ] Menu prices. There is no official price list yet (developer, 2026-12-15): every item shows “Price TBC” until the owner sets it through the site (`set-menu-price`), and the printed menu then follows. Menu photos: 8 items have one (2026-12-15), more can come from the owner’s Facebook page.
@@ -42,8 +42,7 @@ Confirm or provide:
 - [ ] Party prices and what’s included; how many arcade machines; whether gift cards are sold at the counter.
 - [ ] A fluent Moose Cree speaker to verify labels.
 - [x] Menu items from the owner’s current list (sent by the developer 2026-12-15; prices stay “Price TBC”). Kitchen: fish and chips; chili; chili fries (cheese optional); soup of the day; salad; burger, cheeseburger and bacon cheeseburger (handmade 5 oz all-beef); veggie burger; hamburg steak platter (new, 110); pulled pork sandwich; fresh-cut fries and poutine (small, medium or large, in the description until there are prices per size); chicken strips; chicken wings; pogo; panini; onion rings, cheese sticks, mushroom caps, jalapeño poppers, deep-fried pickles; desserts. Ice cream: hard ice cream (105), sundae with chocolate, caramel or strawberry (103), banana split (104), milkshake (111), frozen yogurt (112), float (113), parfait (114). Photos on the sundae, banana split and hard ice cream. Not on the owner’s list, so **hidden, not deleted** (`save-menu-item` with `hidden: false` brings one back): chicken burger (42), chili cheese dog (47), hot dog (48), jumbo dog (49), pizza fingers (58), corned beef on rye (60), Reuben (61), cold sandwich (62), soft serve (102), sorbet (106), slush (107). The home page ice cream heading is now “Ice cream, sundaes & shakes”. `/menu/#icecream` has its anchor.
-- [ ] “Jean-François” on the owner’s list, between deep-fried pickles and desserts. Jean is the owner (developer, 2026-12-15): is this a house item named after him (what is in it?), or his name on the list? Not added.
-- [ ] Soft serve and slush: the old window banner advertises “24 flavors of soft serve”, and the old site had a slush; neither is on the owner’s current list, so both are hidden. Confirm.
+- [x] Soft serve and slush stay hidden: they are not on the owner’s dessert list (developer, 2026-12-15), even though the old window banner advertises “24 flavors of soft serve”. “Jean-François” on the pasted list was the owner’s name from the Messenger thread, not a menu item.
 - [ ] Menu details: whether soup, salad, panini and dessert should be daily specials instead of fixed items; which items get dietary labels (none set yet, not even vegetarian on the veggie burger); what comes with the hamburg steak platter.
 - [ ] Photos of the arcade, a birthday party and a live show (none on the old site).
 
