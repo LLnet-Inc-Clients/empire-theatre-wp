@@ -1,0 +1,97 @@
+# Empire Theatre — WordPress plugin
+
+The **Empire** plugin runs [empirecochrane.ca](https://empirecochrane.ca), the one-screen
+theatre, kitchen and ice cream window at 156 6th Avenue, Cochrane, Ontario.
+
+Everything the owner changes is structured data, not page layout:
+
+| Area | What it holds |
+|---|---|
+| Films | Title (EN/FR), synopsis, poster, trailer, rating, runtime, showtimes. Films move from *coming soon* to *now playing* to *ended* by date, on their own. |
+| Menu | Sections, items, sizes, add-ons, dietary labels, sold-out flag, photo, daily specials. A price can stay “Price TBC” until confirmed. |
+| Orders | Pickup-only online ordering, pay at pickup. **Built and switched off.** |
+| Site info | Hours (by area, plus holidays), ticket prices, notices, business details, parties page listings. |
+| Live events | Event pages with date, price and ticket link. |
+
+The public site is built from the plugin’s blocks (category **Empire** in the editor), so
+the owner never touches layout. The owner’s Claude changes the data through WordPress
+**Abilities** (`empire/*`), for example “add a film”, “set showtimes”, “mark poutine sold out”.
+
+## Abilities
+
+Start with `empire/get-overview`.
+
+- **Films:** list-films, get-film, add-film, update-film, set-showtimes, set-showtime-status, publish-film, remove-film, get-upload-link, get-facebook-post
+- **Menu:** list-menu, set-menu-price, set-sold-out, save-menu-item, set-daily-special
+- **Site:** get-site-info, set-hours, set-holiday-hours, post-notice, clear-notice, set-ticket-price, set-ticket-rules, set-business-info, set-offering, list-events, save-event, get-activity
+- **Orders:** list-orders, get-order, accept-order, decline-order, update-order, pause-orders, resume-orders, set-ordering
+- **Developer only:** setup-pages, set-page-french, set-cree-label
+
+Capabilities: `empire_manage` (films, menu, notices, events), `empire_manage_orders`, `empire_manage_settings`.
+The `empire_manager` role has all three plus uploads, for an owner account that can’t touch plugins, themes or users.
+
+## Blocks
+
+Site header, footer, logo, language switch, notices, home banner, checkered strip, live event
+banner, live events, event details, ticket prices, visit us, opening hours, this week at the
+movies, films, film details, showtimes, tell me when it opens, from the kitchen, ice cream
+window, menu, order for pickup, parties and more, section heading, privacy policy.
+
+Every block renders on the server in the visitor’s language (`/fr/` prefix for French).
+Moose Cree (`/crm/`) appears only once labels are verified by a fluent speaker.
+
+## Feeds and SEO
+
+- JSON-LD: MovieTheater + Restaurant, Movie + ScreeningEvent, Menu, Event.
+- Meta description and Open Graph on every page; alt text fallback on every image.
+- `/showtimes.json`, `/showtimes.ics`, `/llms.txt`, and per-showtime `.ics` files.
+- Menu items stay out of the sitemap; `/order-desk/` is kept out of search.
+
+## Ordering (off by default)
+
+Pickup only, pay at the counter. Orders over $100 before tax are told to call. First-time
+customers confirm by email and the owner phones them before accepting. The owner gets alerts
+by email and web push (iPhone/iPad home-screen app, Windows browser) at `/order-desk/`;
+Pushover and Twilio text are built in but off. Re-alerts every 3 minutes, auto-decline after
+15, all configurable with `empire/set-ordering`. Turning ordering on is refused until every
+orderable item has a confirmed price and an alert email is set.
+
+## Privacy
+
+Order names, phones, emails and notes are erased after 180 days (`privacy.order_days`).
+Opening-day sign-ups are deleted 30 days after the email goes out. Trailers load from YouTube
+only on click. The privacy page block states exactly this.
+
+## Install and update
+
+Releases are built by GitHub Actions when a `v*` tag is pushed: the zip is attached to the
+release as `empire.zip`.
+
+```bash
+./bin/build-zip.sh
+```
+
+On the site, install or update the plugin from the release asset URL, activate it **on the
+Empire site only** (never network-wide), then run the `empire/setup-pages` ability once to
+create the pages, set the front page and put the Empire header and footer into the theme.
+
+Uninstalling removes the plugin’s tables, options and role for that site, unless
+`EMPIRE_KEEP_DATA` is defined.
+
+## Development
+
+A local multisite with the plugin symlinked in is enough. The smoke test resets the
+plugin’s data and runs every ability end to end (it refuses to run off localhost):
+
+```bash
+wp --url=localhost:8080/empire/ eval-file tests/smoke.php
+```
+
+## Licences
+
+- Plugin code: GPL-2.0-or-later (see `LICENSE`).
+- Fonts in `plugin/empire/assets/fonts/`: Archivo Black (© The Archivo Black Project
+  Authors) and Inter (© The Inter Project Authors), both under the SIL Open Font License 1.1;
+  the licence texts sit next to the font files.
+
+Built by LLnet (Lake Land Networks).
