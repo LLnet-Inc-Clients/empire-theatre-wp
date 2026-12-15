@@ -35,18 +35,48 @@ Confirm or provide:
 - [ ] Does the till apply the $4 rule? (It’s on until told otherwise.)
 - [ ] Party prices and what’s included; how many arcade machines; whether gift cards are sold at the counter.
 - [ ] A fluent Moose Cree speaker to verify labels.
+- [ ] Ice cream and frozen treats list (flavours, sizes, sundaes, sorbet, slush). The old Frozen Treats page had photos only, no list; the old exterior banner says “24 flavors of soft serve”. Until the ice cream section has items, `/menu/#icecream` has no anchor and lands at the top of the menu.
+- [ ] Menu details from the migration: what “cold sandwich option” means (a separate cold sandwich, or the hot sandwiches served cold?); whether soup, salad, panini and dessert should be daily specials instead of fixed items; which items get dietary labels (no labels were set, not even vegetarian on the veggie burger); is the soft-serve-on-a-Krispy-Kreme-doughnut still sold?
+- [ ] Photos of the arcade, a birthday party and a live show (none on the old site).
 
 Set up later:
 
 - [ ] orders@empirecochrane.ca as the sender (SPF/DKIM on the domain).
 - [ ] Google Business Profile: hours, link, menu link.
 - [ ] Booking calendar, newsletter, loyalty card, online gift cards, online ticket sales (each showtime already has a price group, capacity and seats-sold count to build on).
+- [ ] Plugin: alt text is English on /fr/ pages too (WordPress keeps one alt text per image; there is no French alt field yet).
+- [ ] Plugin: the French home page title is just “Accueil”, without the site name (English shows the site name).
 
 ## Before launch
 
-- [ ] Migrate the images used on current pages, with alt text.
-- [ ] Migrate the menu (from the old Menu page) with prices unconfirmed.
-- [ ] 301 redirects: `/now-playing/` → `/movies/`, `/our-theater/` → `/movies/#coming-soon`, `/frozen-treats/` → `/menu/#icecream`, `/contact/` → `/visit/`, `/menu/` stays.
-- [ ] Check the site’s timezone is America/Toronto.
-- [ ] Home page weight under 500 KB (it’s about 155 KB locally without photos).
+- [ ] **Images** — 18 images from the old pages are in the new media library with alt text (ids 19–36). None is placed on a page yet: placing them publishes them, so it waits for approval. Proposed: home hero = exterior in summer (19); ice cream block = banana split (32); PlayStation parties = PS5 on the big screen (23); private screenings = auditorium seats (25); support the Empire = vintage postcard (20). Uploaded but no slot yet: title card (21), cow mascot (22), split-screen gaming (24), dining room (26), food and ice cream photos (27–36, kept for when menu photos are decided).
+  Not brought over: the ticket-price graphic (the ticket prices block replaces it), the duplicate seats photo, two generic stock graphics (“Now showing” marquee, “Stand up comedy”), a stock sorbet graphic claiming “less calories”, and Slush Puppie brand artwork. Film posters (Avengers: Doomsday, January coming-soon) go in with the films, not here.
+- [ ] **Menu** — 30 kitchen items from the old Menu page (id 8) are saved **hidden** (drafts), with no price and `price_confirmed: false`, English and French names. Showing them (unhide) publishes the menu with “Price TBC”, waiting for approval.
+- [ ] **Films** — the old site shows Avengers: Doomsday, Dec 18–24, and three posters for January. Enter them as films before launch, or the new Movies page is empty.
+- [ ] **301 redirects** — see the plan below. Not built yet: the plugin has no redirect code.
+- [x] Site timezone is America/Toronto (checked 2026-12-15).
+- [ ] Home page weight under 500 KB. Measured 2026-12-15 without photos: 148 KB (110 KB compressed). A hero photo adds up to 300 KB at full width; recheck after placing it.
+- [ ] Rename the site from “Empire Theatre Cochrane (redesign)” to “Empire Theatre Cochrane”.
 - [ ] If the site sits behind a proxy or CDN, every visitor can share one IP address and trip the order rate limit; check `REMOTE_ADDR` on the live server.
+
+## Launch-day redirect plan
+
+On launch, empirecochrane.ca points at the new site, so the old URLs have to be answered by the new site. Custom code lives only in the Empire plugin, so the redirects ship in a plugin release (no redirect plugin, nothing at the server or network level).
+
+| Old URL | 301 to | Note |
+|---|---|---|
+| `/now-playing/` | `/movies/` | |
+| `/our-theater/` | `/movies/#coming-soon` | anchor exists now |
+| `/frozen-treats/` | `/menu/#icecream` | anchor appears once the ice cream section has items |
+| `/contact/` | `/visit/` | the old contact form (bookings) has no equivalent yet |
+| `/menu/` | stays | same slug on the new site |
+| `/home/` | `/` | WordPress already does this |
+
+How: a small `Redirects` class in the plugin, hooked on `template_redirect`, acting **only on a 404** (so a real page with that slug always wins), mapping the old path to `Settings::get('pages')` slugs, `wp_safe_redirect( $url, 301 )`. A `#fragment` in `Location` is allowed and browsers keep it. Safe to ship before launch: those paths are 404 on the new site today.
+
+Launch-day steps:
+
+1. Release the plugin with the redirects and install it on new.empirecochrane.ca only.
+2. Move the domain: the old site to an archive address, then empirecochrane.ca onto the new site. This is a Network Admin › Sites change, outside what Claude may touch: the developer does it.
+3. Check each old URL returns 301 to the right page, the new pages return 200, and `/showtimes.json`, `/showtimes.ics` and `/llms.txt` answer on the new domain.
+4. Known gap: old image links (`/wp-content/uploads/sites/2/…`, shared on Facebook) are served by the web server, not WordPress, so they 404 after the move. Low priority.
