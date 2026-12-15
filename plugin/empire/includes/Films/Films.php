@@ -90,6 +90,21 @@ final class Films {
 		'crm' => array( 'In Cree', 'En cri' ),
 	);
 
+	/** A genre's name in a language: French from the term's meta, then FilmType::GENRES_FR, else English. */
+	public static function genre_name( string $genre, string $lang = 'en' ): string {
+		if ( 'fr' !== $lang ) {
+			return $genre;
+		}
+		$term = get_term_by( 'name', $genre, FilmType::GENRE );
+		$fr   = $term ? (string) get_term_meta( $term->term_id, '_empire_name_fr', true ) : '';
+		return $fr ?: ( FilmType::GENRES_FR[ mb_strtolower( trim( $genre ) ) ] ?? $genre );
+	}
+
+	/** Genres with no French name, for a warning when a film is saved. */
+	public static function genres_without_french( array $genres ): array {
+		return array_values( array_filter( $genres, static fn( $g ) => self::genre_name( (string) $g, 'fr' ) === $g && ! isset( FilmType::GENRES_FR[ mb_strtolower( trim( (string) $g ) ) ] ) ) );
+	}
+
 	/** Language of a print: en unless set. */
 	public static function language( int $id ): string {
 		$l = (string) self::meta( $id, 'language' );

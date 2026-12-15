@@ -222,6 +222,12 @@ final class FilmAbilities {
 		return array( $slots, $warnings );
 	}
 
+	/** Genres that would show in English on French pages. */
+	private static function genre_warnings( array $in ): array {
+		$missing = Films::genres_without_french( (array) ( $in['genres'] ?? array() ) );
+		return $missing ? array( 'No French name for genre ' . implode( ', ', $missing ) . ': it shows in English on French pages. Prefer a standard genre (' . implode( ', ', array_map( 'ucfirst', array_keys( FilmType::GENRES_FR ) ) ) . ').' ) : array();
+	}
+
 	/** A print in another language must say which one. */
 	private static function check_language( array $in, int $id = 0 ): void {
 		$lang = $in['language'] ?? ( $id ? Films::language( $id ) : 'en' );
@@ -240,6 +246,7 @@ final class FilmAbilities {
 		if ( empty( $in['poster_url'] ) ) {
 			$warnings[] = 'No poster_url: an upload link will be returned for the owner.';
 		}
+		$warnings = array_merge( $warnings, self::genre_warnings( $in ) );
 		if ( ! empty( $in['dry_run'] ) ) {
 			return array(
 				'dry_run'          => true,
@@ -293,6 +300,7 @@ final class FilmAbilities {
 		unset( $in['film'] );
 		self::check_language( $in, $id );
 		[ , $warnings ] = self::check_schedule( $in );
+		$warnings       = array_merge( $warnings, self::genre_warnings( $in ) );
 		$r = Films::save( $in, $id );
 		if ( is_wp_error( $r ) ) {
 			throw new \RuntimeException( $r->get_error_message() );
