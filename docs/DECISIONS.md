@@ -51,7 +51,7 @@ Set up later:
 - [ ] Booking calendar, newsletter, loyalty card, online gift cards, online ticket sales (each showtime already has a price group, capacity and seats-sold count to build on).
 - [ ] Plugin: alt text is English on /fr/ pages too (WordPress keeps one alt text per image; there is no French alt field yet).
 - [x] Plugin: genre names in French on /fr/ pages (0.1.6, 2026-12-15): Aventure, Comédie, Drame, Science-fiction, Suspense (thriller) and the other common genres are built in (`FilmType::GENRES_FR`). A genre term’s `_empire_name_fr` meta overrides the built-in name. Saving a film with a genre that has no French name returns a warning. Structured data and `showtimes.json` keep the English names.
-- [x] Plugin: the French home page title (0.1.7, 2026-12-15): /fr/ now shows the site name like the English home page, in both `<title>` and `og:title`, instead of just “Accueil”. Other French pages keep “French name – site name”. The site name still says “(redesign)” until the site is renamed (see the launch items).
+- [x] Plugin: the French home page title (0.1.7, 2026-12-15): /fr/ now shows the site name like the English home page, in both `<title>` and `og:title`, instead of just “Accueil”. Other French pages keep “French name – site name”. Since the rename (see the launch items) both read “Empire Theatre Cochrane”.
 
 ## Before launch
 
@@ -64,7 +64,7 @@ Set up later:
 - [x] **301 redirects** — in plugin 0.1.1 (`includes/Redirects.php`), installed on new.empirecochrane.ca 2026-12-15 and tested: all four old paths, the /fr/ versions, no trailing slash and capitals answer 301 to the right page; unknown paths stay 404. On launch day, recheck them on empirecochrane.ca.
 - [x] Site timezone is America/Toronto (checked 2026-12-15).
 - [x] **Home page weight under 500 KB.** Measured 2026-12-15 in a browser, scrolled to the bottom, with the five photos, on 0.1.1 after regenerating images 19–36 at quality 70: 312 KB on a standard screen, 403 KB on a retina desktop, 426 KB on an iPhone (on 0.1.0 it was 627–629 KB on those two). Recheck whenever a photo is added to the home page. With the Avengers poster added it went over (531 KB retina, 554 KB iPhone). It is back under since 0.1.4 switched generated sizes to WebP and images 19–36 and the poster (84) were regenerated, 2026-12-15: 347 KB standard screen, 405 KB retina desktop, 416 KB iPhone. Largest files now: hero 80 KB, page HTML 73 KB, poster 47 KB.
-- [ ] Rename the site from “Empire Theatre Cochrane (redesign)” to “Empire Theatre Cochrane”.
+- [x] Rename the site from “Empire Theatre Cochrane (redesign)” to “Empire Theatre Cochrane” (done 2026-12-15 in the site’s own settings on new.empirecochrane.ca; no plugin change). Checked: `<title>`, `og:site_name` and llms.txt on English and French pages; “redesign” no longer appears. The old site’s name was not touched.
 - [ ] If the site sits behind a proxy or CDN, every visitor can share one IP address and trip the order rate limit; check `REMOTE_ADDR` on the live server.
 
 ## Launch-day redirect plan
