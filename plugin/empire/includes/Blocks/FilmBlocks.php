@@ -98,7 +98,8 @@ final class FilmBlocks {
 		if ( ! $f['poster_id'] ) {
 			return '<div class="' . esc_attr( $class ) . ' empire-poster-blank" aria-hidden="true"><span>' . esc_html( self::title( $f ) ) . '</span></div>';
 		}
-		$alt = $f['poster_alt'] ?: sprintf( View::t( '%s poster' ), self::title( $f ) );
+		// On /fr/ pages a poster with no French alt text keeps its English text, marked lang="en" (see ImageAlt).
+		$alt = ( 'fr' === View::lang() ? ( $f['poster_alt_fr'] ?? '' ) : '' ) ?: ( $f['poster_alt'] ?: sprintf( View::t( '%s poster' ), self::title( $f ) ) );
 		return View::image( (int) $f['poster_id'], $size, $class, array_merge( array( 'alt' => $alt ), $attrs ) );
 	}
 

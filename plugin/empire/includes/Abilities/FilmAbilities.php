@@ -42,6 +42,7 @@ final class FilmAbilities {
 			'imdb_id'      => S::str( 'IMDb id, e.g. tt1234567.', array( 'pattern' => '^tt\d+$' ) ),
 			'poster_url'   => S::str( 'https link to the official poster image (distributor, studio or TMDB). Leave out to get an upload link for the owner instead.', array( 'format' => 'uri' ) ),
 			'poster_alt'   => S::str( 'Alt text describing the poster for blind visitors.', array( 'maxLength' => 300 ) ),
+			'poster_alt_fr' => S::str( 'The same alt text in French, read on /fr/ pages.', array( 'maxLength' => 300 ) ),
 			'announce'     => S::bool( 'Show under Coming Soon even before dates are known.' ),
 		);
 	}
@@ -134,6 +135,7 @@ final class FilmAbilities {
 					'kind' => S::enum( 'What the picture is for.', array( 'poster', 'menu_photo', 'event_image' ) ),
 					'id'   => S::int( 'Film, menu item or event id.' ),
 					'alt'  => S::str( 'Alt text describing the picture.', array( 'maxLength' => 300 ) ),
+					'alt_fr' => S::str( 'The same alt text in French, read on /fr/ pages.', array( 'maxLength' => 300 ) ),
 				),
 				'required'    => array( 'kind', 'id' ),
 				'run'         => array( self::class, 'upload_link' ),
@@ -268,13 +270,13 @@ final class FilmAbilities {
 			$result['showtimes'] = Showtimes::write( $id, $slots, 'replace' );
 		}
 		if ( ! empty( $in['poster_url'] ) ) {
-			$att = Films::sideload_poster( $id, $in['poster_url'], (string) ( $in['poster_alt'] ?? '' ) );
+			$att = Films::sideload_poster( $id, $in['poster_url'], (string) ( $in['poster_alt'] ?? '' ), (string) ( $in['poster_alt_fr'] ?? '' ) );
 			if ( is_wp_error( $att ) ) {
 				$warnings[] = 'Poster not saved: ' . $att->get_error_message();
 			}
 		}
 		if ( ! has_post_thumbnail( $id ) ) {
-			$result['poster_upload_link'] = Uploads::create_link( 'poster', $id, (string) ( $in['poster_alt'] ?? '' ) );
+			$result['poster_upload_link'] = Uploads::create_link( 'poster', $id, (string) ( $in['poster_alt'] ?? '' ), (string) ( $in['poster_alt_fr'] ?? '' ) );
 		}
 		if ( ! empty( $in['publish'] ) ) {
 			Films::set_status( $id, 'publish' );
@@ -306,7 +308,7 @@ final class FilmAbilities {
 			throw new \RuntimeException( $r->get_error_message() );
 		}
 		if ( ! empty( $in['poster_url'] ) ) {
-			$att = Films::sideload_poster( $id, $in['poster_url'], (string) ( $in['poster_alt'] ?? '' ) );
+			$att = Films::sideload_poster( $id, $in['poster_url'], (string) ( $in['poster_alt'] ?? '' ), (string) ( $in['poster_alt_fr'] ?? '' ) );
 			if ( is_wp_error( $att ) ) {
 				$warnings[] = 'Poster not saved: ' . $att->get_error_message();
 			}
@@ -381,7 +383,7 @@ final class FilmAbilities {
 			throw new \RuntimeException( 'That id is not a ' . str_replace( '_', ' ', $kind ) . ' target.' );
 		}
 		return array(
-			'link'       => Uploads::create_link( $kind, (int) $in['id'], (string) ( $in['alt'] ?? '' ) ),
+			'link'       => Uploads::create_link( $kind, (int) $in['id'], (string) ( $in['alt'] ?? '' ), (string) ( $in['alt_fr'] ?? '' ) ),
 			'expires'    => '48 hours, single use',
 			'for'        => get_the_title( (int) $in['id'] ),
 			'tell_owner' => 'Tap the link on your phone, choose the picture, press Upload.',
