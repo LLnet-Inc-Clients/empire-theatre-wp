@@ -107,6 +107,7 @@ final class MenuAbilities {
 					'tax_class'      => S::enum( 'food (prepared food or drink, default) or standard.', array( 'food', 'standard' ) ),
 					'hidden'         => S::bool( 'Hide from the menu without deleting.' ),
 					'order'          => S::int( 'Sort order within its section.' ),
+					'photo'          => S::int( 'Id of an image already in the media library to show as the item\'s photo (see list-images); 0 removes the photo. For a new picture from the owner, use the upload link instead.' ),
 				),
 				'run'         => array( self::class, 'save_item' ),
 			),
@@ -122,6 +123,32 @@ final class MenuAbilities {
 				),
 				'required'    => array( 'kind', 'text' ),
 				'run'         => array( self::class, 'special' ),
+			),
+			'empire/set-flavours'      => array(
+				'label'       => 'Set today\'s ice cream flavours',
+				'description' => 'Optional. The flavours at the ice cream window and slush machine right now, shown on the website menu and the home page (never in the printed menu). The list is hidden after 14 days without an update, so it never goes stale. An empty list clears it. Write the French names too.',
+				'idempotent'  => true,
+				'input'       => array(
+					'flavours' => S::list_of(
+						S::object(
+							array(
+								'name'    => S::str( 'Flavour, e.g. "Vanilla".', array( 'maxLength' => 60 ) ),
+								'name_fr' => S::str( 'French, e.g. "Vanille".', array( 'maxLength' => 60 ) ),
+							),
+							array( 'name' )
+						),
+						'Flavours available now.',
+						40
+					),
+				),
+				'required'    => array( 'flavours' ),
+				'run'         => array( self::class, 'flavours' ),
+			),
+			'empire/get-menu-pdf'      => array(
+				'label'       => 'Get the printable menu (PDF)',
+				'description' => 'Links to the printable menu PDF in English and French, with its version number and date. The PDF is rebuilt by itself whenever a menu item, price, photo or the business details printed on it change; each change starts a new version. Give the owner the link to print or share.',
+				'readonly'    => true,
+				'run'         => array( self::class, 'menu_pdf' ),
 			),
 		);
 	}
@@ -208,6 +235,24 @@ final class MenuAbilities {
 			$out['photo_upload_link'] = \Empire\Uploads::create_link( 'menu_photo', $r, $out['name'] );
 		}
 		return $out;
+	}
+
+	public static function flavours( array $in ): array {
+		$list = Menu::set_flavours( (array) $in['flavours'] );
+		Audit::log( 'set_flavours', 'menu', 0, $list ? implode( ', ', array_column( $list, 'name' ) ) : 'Cleared' );
+		return array( 'flavours' => $list, 'shown_until' => $list ? Time::now()->modify( '+' . Menu::FLAVOURS_DAYS . ' days' )->format( 'Y-m-d' ) : null );
+	}
+
+	public static function menu_pdf(): array {
+		$v = \Empire\Menu\MenuVersion::sync();
+		return array(
+			'version'  => (int) $v['n'],
+			'updated'  => $v['updated'],
+			'en'       => array( 'url' => \Empire\Menu\MenuPdf::url( 'en' ), 'filename' => \Empire\Menu\MenuPdf::filename( 'en', $v ) ),
+			'fr'       => array( 'url' => \Empire\Menu\MenuPdf::url( 'fr' ), 'filename' => \Empire\Menu\MenuPdf::filename( 'fr', $v ) ),
+			'history'  => $v['history'],
+			'tell_owner' => 'This link always opens the latest menu. Printed copies show their version and date at the bottom of each page.',
+		);
 	}
 
 	public static function special( array $in ): array {

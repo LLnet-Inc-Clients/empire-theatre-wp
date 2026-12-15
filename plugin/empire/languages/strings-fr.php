@@ -239,4 +239,18 @@ return array(
 	'Parties, private shows & PlayStation nights'  => 'Fêtes, projections privées et soirées PlayStation',
 	'Parties & more'                               => 'Fêtes et plus',
 	'Call %s'                                      => 'Appelez au %s',
+	// Printable menu and ice cream flavours.
+	'Good films, good food & great fun for the whole family!' => 'De bons films, de la bonne bouffe et du plaisir pour toute la famille!',
+	'Ice cream window'                             => 'Comptoir à crème glacée',
+	'Order ahead: %s'                              => 'Commandez d’avance : %s',
+	'Menu updated %1$s · Version %2$d'             => 'Menu mis à jour le %1$s · Version %2$d',
+	'Prices and items can change. The latest menu is always at %s' => 'Les prix et les plats peuvent changer. Le menu à jour est toujours à %s',
+	'Flavours change often: ask at the window, or see today’s flavours at %s' => 'Les saveurs changent souvent : demandez au comptoir ou consultez les saveurs du jour à %s',
+	'The printable menu is being updated. Please try again in a minute.' => 'Le menu imprimable est en cours de mise à jour. Réessayez dans une minute.',
+	'Download the menu (PDF)'                      => 'Télécharger le menu (PDF)',
+	'Print the menu'                               => 'Imprimer le menu',
+	'Updated %1$s · Version %2$d'                  => 'Mis à jour le %1$s · version %2$d',
+	'Today’s flavours'                             => 'Saveurs du jour',
+	'Ask about today’s flavours.'                  => 'Demandez les saveurs du jour.',
+	'Flavours as of %s'                            => 'Saveurs en date du %s',
 );

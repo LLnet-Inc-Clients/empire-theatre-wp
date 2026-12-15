@@ -20,6 +20,8 @@ final class Plugin {
 		Films\FilmType::register();
 		Films\Notify::register();
 		Menu\MenuType::register();
+		Menu\MenuVersion::register();
+		Menu\MenuPdf::register();
 		Events::register();
 		Uploads::register();
 		Orders\Rest::register();

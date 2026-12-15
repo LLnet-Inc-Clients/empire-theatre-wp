@@ -196,6 +196,28 @@ $ok( ! is_wp_error( $lo ) && count( $lo['orders'] ) >= 2, 'list-orders' );
 $ov = $run( 'empire/get-overview' );
 $ok( ! is_wp_error( $ov ), 'get-overview' );
 
+echo "Printed menu\n";
+wp_set_current_user( 1 );
+$v1 = \Empire\Menu\MenuVersion::sync();
+$run( 'empire/set-sold-out', array( 'item' => 'Fries', 'sold_out' => true ) );
+$v2 = \Empire\Menu\MenuVersion::sync();
+$ok( $v1['n'] === $v2['n'], 'sold out does not change the menu version' );
+$run( 'empire/set-sold-out', array( 'item' => 'Fries', 'sold_out' => false ) );
+$run( 'empire/save-menu-item', array( 'item' => 'Kids cone', 'price' => 3.25 ) );
+$v3 = \Empire\Menu\MenuVersion::sync();
+$ok( $v3['n'] === $v1['n'] + 1, 'a price change starts a new menu version' );
+foreach ( array( 'en', 'fr' ) as $lang ) {
+	$pdf = \Empire\Menu\MenuPdf::file( $lang );
+	$ok( is_file( $pdf ) && '%PDF' === file_get_contents( $pdf, false, null, 0, 4 ), "menu PDF ($lang) builds" ); // phpcs:ignore
+}
+$gp = $run( 'empire/get-menu-pdf' );
+$ok( ! is_wp_error( $gp ) && $v3['n'] === $gp['version'] && str_contains( $gp['en']['filename'], '-v' . $v3['n'] . '-' ), 'get-menu-pdf names the current version' );
+$res = wp_remote_get( home_url( '/menu.pdf' ), array( 'timeout' => 30 ) );
+$ok( 200 === wp_remote_retrieve_response_code( $res ) && 'application/pdf' === wp_remote_retrieve_header( $res, 'content-type' ), 'GET /menu.pdf → 200 PDF' );
+$fl = $run( 'empire/set-flavours', array( 'flavours' => array( array( 'name' => 'Vanilla', 'name_fr' => 'Vanille' ) ) ) );
+$ok( ! is_wp_error( $fl ) && 'Vanilla' === ( \Empire\Menu\Menu::flavours()[0]['name'] ?? '' ), 'set-flavours' );
+$ok( \Empire\Menu\MenuVersion::sync()['n'] === $v3['n'], 'flavours do not change the printed menu' );
+
 echo "Feeds\n";
 $json = \Empire\Seo\Feeds::json();
 $ok( ! empty( $json['films'] ) && ! empty( $json['films'][0]['showtimes'] ), 'showtimes.json has films and times' );
