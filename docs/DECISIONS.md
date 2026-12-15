@@ -49,13 +49,13 @@ Set up later:
 
 ## Before launch
 
-- [x] **Images** — 18 images from the old pages are in the new media library with alt text (ids 19–36). Placed 2026-12-15: home hero = exterior in summer (19); ice cream block = banana split (32); PlayStation parties = PS5 on the big screen (23); private screenings = auditorium seats (25); support the Empire = vintage postcard (20). The three party photos also show in the home page’s parties band. A `setup-pages` refresh keeps the hero and ice cream photos from 0.1.1 on (in 0.1.0 a refresh drops them: don’t refresh until 0.1.1 is installed). Uploaded but no slot yet: title card (21), cow mascot (22), split-screen gaming (24), dining room (26), food and ice cream photos (27–36, kept for when menu photos are decided).
+- [x] **Images** — 18 images from the old pages are in the new media library with alt text (ids 19–36). Placed 2026-12-15: home hero = exterior in summer (19); ice cream block = banana split (32); PlayStation parties = PS5 on the big screen (23); private screenings = auditorium seats (25); support the Empire = vintage postcard (20). The three party photos also show in the home page’s parties band. A `setup-pages` refresh keeps the hero and ice cream photos (0.1.1; tested on new.empirecochrane.ca 2026-12-15). Uploaded but no slot yet: title card (21), cow mascot (22), split-screen gaming (24), dining room (26), food and ice cream photos (27–36, kept for when menu photos are decided).
   Not brought over: the ticket-price graphic (the ticket prices block replaces it), the duplicate seats photo, two generic stock graphics (“Now showing” marquee, “Stand up comedy”), a stock sorbet graphic claiming “less calories”, and Slush Puppie brand artwork. Film posters (Avengers: Doomsday, January coming-soon) go in with the films, not here.
 - [ ] **Menu** — 30 kitchen items from the old Menu page (id 8) are saved **hidden** (drafts), with no price and `price_confirmed: false`, English and French names. Showing them (unhide) publishes the menu with “Price TBC”, waiting for approval.
 - [ ] **Films** — the old site shows Avengers: Doomsday, Dec 18–24, and three posters for January. Enter them as films before launch, or the new Movies page is empty.
-- [ ] **301 redirects** — built in plugin 0.1.1 (`includes/Redirects.php`), not released or installed yet. See the plan below.
+- [x] **301 redirects** — in plugin 0.1.1 (`includes/Redirects.php`), installed on new.empirecochrane.ca 2026-12-15 and tested: all four old paths, the /fr/ versions, no trailing slash and capitals answer 301 to the right page; unknown paths stay 404. On launch day, recheck them on empirecochrane.ca.
 - [x] Site timezone is America/Toronto (checked 2026-12-15).
-- [ ] **Home page weight under 500 KB.** Measured 2026-12-15 in a browser, scrolled to the bottom: 148 KB without photos; with the five photos on 0.1.0, 386 KB on a standard screen but **627 KB on a retina desktop and 629 KB on an iPhone** (the 2048 px hero original and a 1536 px ice cream photo). 0.1.1 fixes it: each image block gets a `sizes` that matches the layout and a srcset ceiling (hero 1536 px, ice cream 1024 px, cards 768 px), and JPEG sizes are generated at quality 70. After installing 0.1.1, regenerate the sizes of images 19–36 (`wp_regenerate_media_sizes`) and measure again; the estimate is 410–440 KB.
+- [x] **Home page weight under 500 KB.** Measured 2026-12-15 in a browser, scrolled to the bottom, with the five photos, on 0.1.1 after regenerating images 19–36 at quality 70: 312 KB on a standard screen, 403 KB on a retina desktop, 426 KB on an iPhone (on 0.1.0 it was 627–629 KB on those two). Recheck whenever a photo is added to the home page.
 - [ ] Rename the site from “Empire Theatre Cochrane (redesign)” to “Empire Theatre Cochrane”.
 - [ ] If the site sits behind a proxy or CDN, every visitor can share one IP address and trip the order rate limit; check `REMOTE_ADDR` on the live server.
 
@@ -76,7 +76,7 @@ How: a small `Redirects` class in the plugin, hooked on `template_redirect`, act
 
 Launch-day steps:
 
-1. Tag `v0.1.1` (the release workflow builds the zip) and install it on new.empirecochrane.ca only. Can be done any time before launch: the old paths are 404 on the new site today.
+1. Done 2026-12-15: plugin 0.1.1 installed on new.empirecochrane.ca, built with `bin/build-zip.sh` from commit e6a40fc (sha256 e4e9de63…ee2c6) and installed from the media library (item 69), as 0.1.0 was. The `v0.1.1` tag still needs pushing by a developer (Claude’s session can push only its own branch), so GitHub has a release for it.
 2. Move the domain: the old site to an archive address, then empirecochrane.ca onto the new site. This is a Network Admin › Sites change, outside what Claude may touch: the developer does it.
 3. Check each old URL returns 301 to the right page, the new pages return 200, and `/showtimes.json`, `/showtimes.ics` and `/llms.txt` answer on the new domain.
 4. Known gap: old image links (`/wp-content/uploads/sites/2/…`, shared on Facebook) are served by the web server, not WordPress, so they 404 after the move. Low priority.
