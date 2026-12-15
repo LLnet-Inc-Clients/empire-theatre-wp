@@ -168,7 +168,7 @@ final class MenuBlocks {
 			$hrs = $h['closed'] ? View::t( 'The window is closed today.' ) : sprintf( View::t( 'Open today until %s.' ), Time::hm_label( end( $h['ranges'] )[1], View::lang() ) );
 		}
 		return '<section ' . Blocks::wrap( 'empire-icecream', $a ) . '><div class="empire-wrap"><div class="empire-icecream__card' . ( $img ? '' : ' is-plain' ) . '">'
-			. ( $img ? View::image( $img, 'medium_large', 'empire-icecream__img' ) : '' )
+			. ( $img ? View::image( $img, 'large', 'empire-icecream__img', array( 'sizes' => '(max-width: 700px) 100vw, 360px', 'max_width' => 1024 ) ) : '' )
 			. '<div class="empire-stack">'
 			. '<p class="empire-eyebrow is-red">' . View::e( 'At the ice cream window' ) . '</p>'
 			. '<h2 class="empire-hd empire-h2">' . View::e( 'Soft serve, sundaes & slushies' ) . '</h2>'

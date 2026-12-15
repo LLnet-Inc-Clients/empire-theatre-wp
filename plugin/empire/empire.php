@@ -3,7 +3,7 @@
  * Plugin Name:       Empire Theatre
  * Plugin URI:        https://github.com/LLnet-Inc-Clients/empire-theatre-wp
  * Description:       Films and showtimes, menu, online ordering, site info and AI abilities for Empire Theatre Cochrane.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 7.0
  * Requires PHP:      8.1
  * Author:            LLnet (Lake Land Networks)
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EMPIRE_VERSION', '0.1.0' );
+define( 'EMPIRE_VERSION', '0.1.1' );
 define( 'EMPIRE_DB_VERSION', 1 );
 define( 'EMPIRE_FILE', __FILE__ );
 define( 'EMPIRE_DIR', plugin_dir_path( __FILE__ ) );

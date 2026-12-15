@@ -209,6 +209,16 @@ delete_transient( 'empire_privacy_cleanup' );
 $old = $wpdb->get_row( "SELECT name, phone, email FROM $ot WHERE created_at = '2020-01-01 00:00:00'", ARRAY_A ); // phpcs:ignore
 $ok( $old && '' === $old['name'] . $old['phone'] . $old['email'], 'privacy clean-up strips old orders' );
 
+echo "Redirects and photos\n";
+foreach ( array( 'now-playing/' => 'movies/', 'our-theater/' => 'movies/#coming-soon', 'frozen-treats/' => 'menu/#icecream', 'contact/' => 'visit/', 'fr/contact/' => 'fr/visit/' ) as $from => $to ) {
+	$res = wp_remote_get( home_url( '/' . $from ), array( 'redirection' => 0, 'timeout' => 20 ) );
+	$ok( 301 === wp_remote_retrieve_response_code( $res ) && home_url( '/' . $to ) === wp_remote_retrieve_header( $res, 'location' ), "GET /$from → 301 to /$to" );
+}
+$home_id = (int) get_option( 'page_on_front' );
+wp_update_post( array( 'ID' => $home_id, 'post_content' => str_replace( '<!-- wp:empire/hero /-->', '<!-- wp:empire/hero {"imageId":4242} /-->', get_post_field( 'post_content', $home_id ) ) ) );
+$run( 'empire/setup-pages', array( 'refresh' => true ) );
+$ok( str_contains( get_post_field( 'post_content', $home_id ), '"imageId":4242' ), 'setup-pages refresh keeps the hero photo' );
+
 echo "Permissions\n";
 $u = wp_insert_user( array( 'user_login' => 'nobody_' . wp_rand(), 'user_pass' => wp_generate_password(), 'role' => 'subscriber' ) );
 wp_set_current_user( $u );

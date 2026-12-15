@@ -28,6 +28,11 @@ final class Plugin {
 		Blocks\Blocks::register();
 		Seo\Head::register();
 		Seo\Feeds::register();
+		Redirects::register();
+
+		// Photos are the heaviest part of a page. Sizes WordPress generates for
+		// JPEGs at quality 70 (not 82) keep the home page under 500 KB on phones.
+		add_filter( 'wp_editor_set_quality', static fn( $q, $mime = '' ) => 'image/jpeg' === $mime ? 70 : $q, 10, 2 );
 		I18n::register();
 		Admin\Admin::register();
 	}
