@@ -284,7 +284,7 @@ final class Films {
 			'name'     => sanitize_file_name( get_post_field( 'post_name', $id ) ?: 'poster' ) . '-poster.' . $ext,
 			'tmp_name' => $tmp,
 		);
-		$att  = media_handle_sideload( $file, $id, get_the_title( $id ) . ' poster' );
+		$att  = media_handle_sideload( $file, $id, self::title( $id ) . ' poster' );
 		if ( is_wp_error( $att ) ) {
 			wp_delete_file( $tmp );
 			return $att;
@@ -295,7 +295,7 @@ final class Films {
 
 	public static function attach_poster( int $id, int $attachment_id, string $alt = '' ): void {
 		set_post_thumbnail( $id, $attachment_id );
-		$alt = $alt ?: sprintf( 'Poster for %s', get_the_title( $id ) );
+		$alt = $alt ?: sprintf( 'Poster for %s', self::title( $id ) );
 		update_post_meta( $attachment_id, '_wp_attachment_image_alt', sanitize_text_field( $alt ) );
 		update_post_meta( $id, '_empire_poster_alt', sanitize_text_field( $alt ) );
 		Audit::log( 'set_poster', 'film', $id, 'Poster set (attachment ' . $attachment_id . ')' );
@@ -303,7 +303,7 @@ final class Films {
 
 	/** Ready-to-post Facebook text, English then French. */
 	public static function facebook_text( int $id ): string {
-		$title   = get_the_title( $id );
+		$title   = self::title( $id );
 		$rating  = (string) self::meta( $id, 'rating' );
 		$runtime = (int) self::meta( $id, 'runtime' );
 		$state   = self::lifecycle( $id );

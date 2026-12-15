@@ -228,12 +228,12 @@ final class SiteAbilities {
 
 	public static function overview(): array {
 		$today = Time::today();
-		$now   = array_map( static fn( $id ) => array( 'id' => $id, 'title' => get_the_title( $id ) ), Films::list( 'now_playing' ) );
-		$soon  = array_map( static fn( $id ) => array( 'id' => $id, 'title' => get_the_title( $id ), 'opens' => (string) Films::meta( $id, 'start_date' ) ), Films::list( 'coming_soon' ) );
+		$now   = array_map( static fn( $id ) => array( 'id' => $id, 'title' => Films::title( $id ) ), Films::list( 'now_playing' ) );
+		$soon  = array_map( static fn( $id ) => array( 'id' => $id, 'title' => Films::title( $id ), 'opens' => (string) Films::meta( $id, 'start_date' ) ), Films::list( 'coming_soon' ) );
 		$shows = array();
 		foreach ( Showtimes::upcoming( 1 ) as $row ) {
 			if ( str_starts_with( $row['starts_at'], $today ) ) {
-				$shows[] = get_the_title( $row['film_id'] ) . ' ' . Time::hm_label( substr( $row['starts_at'], 11 ) ) . ( 'scheduled' !== $row['status'] ? ' (' . $row['status'] . ')' : '' );
+				$shows[] = Films::title( (int) $row['film_id'] ) . ' ' . Time::hm_label( substr( $row['starts_at'], 11 ) ) . ( 'scheduled' !== $row['status'] ? ' (' . $row['status'] . ')' : '' );
 			}
 		}
 		$hours = array();
