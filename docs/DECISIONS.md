@@ -38,6 +38,8 @@ Confirm or provide:
 - [ ] Ice cream and frozen treats list (flavours, sizes, sundaes, sorbet, slush). The old Frozen Treats page had photos only, no list; the old exterior banner says “24 flavors of soft serve”. Until the ice cream section has items, `/menu/#icecream` has no anchor and lands at the top of the menu.
 - [ ] Menu details from the migration: what “cold sandwich option” means (a separate cold sandwich, or the hot sandwiches served cold?); whether soup, salad, panini and dessert should be daily specials instead of fixed items; which items get dietary labels (no labels were set, not even vegetarian on the veggie burger); is the soft-serve-on-a-Krispy-Kreme-doughnut still sold?
 - [ ] Photos of the arcade, a birthday party and a live show (none on the old site).
+- [ ] Avengers: Doomsday: the old site’s image says it plays December 18th to 30th, but its showtimes stop at the 24th. Are there shows Dec 25–30? And the official poster (the upload link is in the film’s admin data; `empire/get-upload-link` makes a new one).
+- [ ] The film’s French-Canadian title: one source says “Avengers : Docteur Doom”, not confirmed, so the French pages use the English title for now.
 
 Set up later:
 
@@ -51,8 +53,9 @@ Set up later:
 
 - [x] **Images** — 18 images from the old pages are in the new media library with alt text (ids 19–36). Placed 2026-12-15: home hero = exterior in summer (19); ice cream block = banana split (32); PlayStation parties = PS5 on the big screen (23); private screenings = auditorium seats (25); support the Empire = vintage postcard (20). The three party photos also show in the home page’s parties band. A `setup-pages` refresh keeps the hero and ice cream photos (0.1.1; tested on new.empirecochrane.ca 2026-12-15). Uploaded but no slot yet: title card (21), cow mascot (22), split-screen gaming (24), dining room (26), food and ice cream photos (27–36, kept for when menu photos are decided).
   Not brought over: the ticket-price graphic (the ticket prices block replaces it), the duplicate seats photo, two generic stock graphics (“Now showing” marquee, “Stand up comedy”), a stock sorbet graphic claiming “less calories”, and Slush Puppie brand artwork. Film posters (Avengers: Doomsday, January coming-soon) go in with the films, not here.
-- [ ] **Menu** — 30 kitchen items from the old Menu page (id 8) are saved **hidden** (drafts), with no price and `price_confirmed: false`, English and French names. Showing them (unhide) publishes the menu with “Price TBC”, waiting for approval.
-- [ ] **Films** — the old site shows Avengers: Doomsday, Dec 18–24, and three posters for January. Enter them as films before launch, or the new Movies page is empty.
+- [x] **Menu** — 30 kitchen items from the old Menu page (id 8), English and French names, no price and `price_confirmed: false`. Published 2026-12-15: /menu/ shows them with “Price TBC” (“Prix à confirmer” in French).
+- [x] **Avengers: Doomsday** — published 2026-12-15 (film 79) with the old site’s 9 showtimes, Dec 18–24 (PG and 150 min as the old site says; IMDb tt21357150). No poster yet: the old site’s image has no title, looks fan-made and has “December 18th to 30th” written on it, and TMDB can’t be reached from Claude’s session, so the owner gets an upload link (or a developer adds the official poster).
+- [ ] **January films** — the old Coming Soon page has three posters for January and no titles; enter them once the owner names them.
 - [x] **301 redirects** — in plugin 0.1.1 (`includes/Redirects.php`), installed on new.empirecochrane.ca 2026-12-15 and tested: all four old paths, the /fr/ versions, no trailing slash and capitals answer 301 to the right page; unknown paths stay 404. On launch day, recheck them on empirecochrane.ca.
 - [x] Site timezone is America/Toronto (checked 2026-12-15).
 - [x] **Home page weight under 500 KB.** Measured 2026-12-15 in a browser, scrolled to the bottom, with the five photos, on 0.1.1 after regenerating images 19–36 at quality 70: 312 KB on a standard screen, 403 KB on a retina desktop, 426 KB on an iPhone (on 0.1.0 it was 627–629 KB on those two). Recheck whenever a photo is added to the home page.
