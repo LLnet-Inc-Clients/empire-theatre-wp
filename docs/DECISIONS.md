@@ -14,6 +14,8 @@
 | Mail | Sent from wordpress@llnet-inc.ca for now. |
 | Owner’s Claude | Easy MCP AI with a key limited to Empire abilities. Claude finds posters online; an upload link is the fallback. |
 | Languages | English and French publish together (Claude translates). Moose Cree only for labels a fluent speaker has verified. “Meegwetch” was dropped from the footer: it isn’t clearly Moose Cree. |
+| Film titles and language | Decided 2026-12-15. A film’s title is the title of the version being shown, the same on English and French pages, so an English film is never mistaken for the French version. Almost every film is English. Translate the title into French or Cree only when the film is shown in that language. Each film has a language field (plugin 0.1.2): `en` (default), `fr`, `crm` (Cree) or `other` (needs a note). A label appears when the film isn’t in the page’s language (“En anglais” on French pages, “In French” on English pages) or when there is a note, such as subtitles. A film shown in French or Cree can show its English title as a small second line. The old French-title field is retired. |
+| Migrated data | Decided 2026-12-15. Information from the old site goes in as is (e.g. the Avengers: Doomsday showtimes, Dec 18–24). Corrections are made when the first production version goes live. |
 | Bookings | Data model now (booking requests table, kinds); calendar later. |
 | Sign-ups | Double opt-in for “tell me when it opens”. |
 | Privacy | Order contact details erased after 180 days; spent sign-ups deleted after 30 days. Trailers load from YouTube only on click, with the poster as the cover. |
@@ -38,8 +40,7 @@ Confirm or provide:
 - [ ] Ice cream and frozen treats list (flavours, sizes, sundaes, sorbet, slush). The old Frozen Treats page had photos only, no list; the old exterior banner says “24 flavors of soft serve”. Until the ice cream section has items, `/menu/#icecream` has no anchor and lands at the top of the menu.
 - [ ] Menu details from the migration: what “cold sandwich option” means (a separate cold sandwich, or the hot sandwiches served cold?); whether soup, salad, panini and dessert should be daily specials instead of fixed items; which items get dietary labels (no labels were set, not even vegetarian on the veggie burger); is the soft-serve-on-a-Krispy-Kreme-doughnut still sold?
 - [ ] Photos of the arcade, a birthday party and a live show (none on the old site).
-- [ ] Avengers: Doomsday: the old site’s image says it plays December 18th to 30th, but its showtimes stop at the 24th. Are there shows Dec 25–30? And the official poster (the upload link is in the film’s admin data; `empire/get-upload-link` makes a new one).
-- [ ] The film’s French-Canadian title: one source says “Avengers : Docteur Doom”, not confirmed, so the French pages use the English title for now.
+- [ ] Avengers: Doomsday’s official poster (the upload link is in the film’s admin data; `empire/get-upload-link` makes a new one). Its showtimes stay as the old site lists them (Dec 18–24), and its title stays English on French pages (see “Film titles and language”).
 
 Set up later:
 
@@ -79,7 +80,7 @@ How: a small `Redirects` class in the plugin, hooked on `template_redirect`, act
 
 Launch-day steps:
 
-1. Done 2026-12-15: plugin 0.1.1 installed on new.empirecochrane.ca, built with `bin/build-zip.sh` from commit e6a40fc (sha256 e4e9de63…ee2c6) and installed from the media library (item 69), as 0.1.0 was. The `v0.1.1` tag still needs pushing by a developer (Claude’s session can push only its own branch), so GitHub has a release for it.
+1. Done 2026-12-15: plugin 0.1.1 installed on new.empirecochrane.ca, built with `bin/build-zip.sh` from commit e6a40fc (sha256 e4e9de63…ee2c6) and installed from the media library (item 69), as 0.1.0 was. Then 0.1.2 (film language field) from commit 243fa0b (sha256 82477647…b960bab, media item 81), tested the same day: every page and its /fr/ version 200 with no PHP errors, feeds OK. Tags `v0.1.1` (on e6a40fc) and `v0.1.2` (on 243fa0b) still need pushing by a developer, so GitHub has releases for them: Claude’s session can push only its own branch, and GitHub refused both the tag push and the update to `main`.
 2. Move the domain: the old site to an archive address, then empirecochrane.ca onto the new site. This is a Network Admin › Sites change, outside what Claude may touch: the developer does it.
 3. Check each old URL returns 301 to the right page, the new pages return 200, and `/showtimes.json`, `/showtimes.ics` and `/llms.txt` answer on the new domain.
 4. Known gap: old image links (`/wp-content/uploads/sites/2/…`, shared on Facebook) are served by the web server, not WordPress, so they 404 after the move. Low priority.
