@@ -90,6 +90,10 @@ final class FilmBlocks {
 		return '';
 	}
 
+	/**
+	 * A poster. Pass sizes and max_width (see View::image) so phones and
+	 * high-density screens don't fetch the full-size original for a 280 px slot.
+	 */
 	private static function poster( array $f, string $class, string $size = 'large', array $attrs = array() ): string {
 		if ( ! $f['poster_id'] ) {
 			return '<div class="' . esc_attr( $class ) . ' empire-poster-blank" aria-hidden="true"><span>' . esc_html( self::title( $f ) ) . '</span></div>';
@@ -224,7 +228,7 @@ final class FilmBlocks {
 		}
 		$buttons .= View::pill( $f['url'] . '#showtimes', View::t( 'Showtimes & calendar' ), 'outline is-small' );
 		return '<section ' . Blocks::wrap( 'empire-feature', $a ) . '><div class="empire-wrap empire-feature__in">'
-			. '<a href="' . esc_url( $f['url'] ) . '" class="empire-feature__poster" tabindex="-1" aria-hidden="true">' . self::poster( $f, 'empire-poster' ) . '</a>'
+			. '<a href="' . esc_url( $f['url'] ) . '" class="empire-feature__poster" tabindex="-1" aria-hidden="true">' . self::poster( $f, 'empire-poster', 'large', array( 'sizes' => '(max-width: 640px) 180px, 280px', 'max_width' => 768 ) ) . '</a>'
 			. '<div class="empire-stack">'
 			. '<p class="empire-eyebrow is-red">' . esc_html( $eyebrow ) . '</p>'
 			. '<h2 class="empire-hd empire-h1"' . self::title_lang( $f ) . '><a href="' . esc_url( $f['url'] ) . '">' . esc_html( self::title( $f ) ) . '</a></h2>'
@@ -253,7 +257,7 @@ final class FilmBlocks {
 				$next
 			);
 			$out .= '<article class="empire-film-card">'
-				. '<a href="' . esc_url( $f['url'] ) . '" tabindex="-1" aria-hidden="true">' . self::poster( $f, 'empire-poster', 'medium_large' ) . '</a>'
+				. '<a href="' . esc_url( $f['url'] ) . '" tabindex="-1" aria-hidden="true">' . self::poster( $f, 'empire-poster', 'medium_large', array( 'sizes' => '(max-width: 520px) 90vw, 280px', 'max_width' => 768 ) ) . '</a>'
 				. '<h3 class="empire-film-card__title"' . self::title_lang( $f ) . '><a href="' . esc_url( $f['url'] ) . '">' . esc_html( self::title( $f ) ) . '</a></h3>'
 				. '<p class="empire-small empire-muted">' . esc_html( self::meta_line( $f ) ) . '</p>'
 				. ( 'coming_soon' === $show ? '<p class="empire-small"><b>' . esc_html( self::status_label( $f ) ) . '</b></p>' : '' )
@@ -305,7 +309,7 @@ final class FilmBlocks {
 
 		return '<article ' . Blocks::wrap( 'empire-detail empire-film', $a ) . '>'
 			. '<div class="empire-wrap empire-detail__top">'
-			. self::poster( $f, 'empire-poster empire-detail__img', 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high' ) )
+			. self::poster( $f, 'empire-poster empire-detail__img', 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '(max-width: 760px) 220px, 320px', 'max_width' => 768 ) )
 			. '<div class="empire-stack">'
 			. '<p class="empire-eyebrow is-red">' . esc_html( self::status_label( $f ) ) . '</p>'
 			. '<h1 class="empire-hd"' . self::title_lang( $f ) . '>' . esc_html( $title ) . '</h1>'
