@@ -65,9 +65,9 @@ final class Head {
 	}
 
 	public static function title( array $parts ): array {
-		if ( 'fr' === View::lang() && is_singular() ) {
+		if ( 'fr' === View::lang() && is_singular() && ! is_singular( FilmType::POST_TYPE ) ) { // A film keeps the title of the version shown.
 			$id = get_queried_object_id();
-			$fr = (string) get_post_meta( $id, '_empire_title_fr', true ); // Same key for pages, films and events.
+			$fr = (string) get_post_meta( $id, '_empire_title_fr', true ); // Same key for pages and events.
 			if ( $fr ) {
 				$parts['title'] = $fr;
 			}
@@ -258,7 +258,7 @@ final class Head {
 				'duration'      => self::iso_duration( $f['runtime'] ),
 				'contentRating' => $f['rating'] ?: null,
 				'genre'         => $f['genres'] ?: null,
-				'inLanguage'    => $f['language'] ?: null,
+				'inLanguage'    => 'other' === $f['language'] ? null : $f['language'],
 				'director'      => $f['director'] ? array( '@type' => 'Person', 'name' => $f['director'] ) : null,
 				'actor'         => $f['cast'] ? array_map( static fn( $n ) => array( '@type' => 'Person', 'name' => trim( $n ) ), array_slice( explode( ',', $f['cast'] ), 0, 6 ) ) : null,
 				'sameAs'        => $f['imdb_id'] ? 'https://www.imdb.com/title/' . $f['imdb_id'] . '/' : null,

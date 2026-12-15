@@ -43,10 +43,9 @@ final class FilmBlocks {
 		if ( $f['genres'] ) {
 			$bits[] = implode( ', ', $f['genres'] );
 		}
-		if ( 'fr' === $f['language'] ) {
-			$bits[] = View::t( 'In French' );
-		} elseif ( $f['language'] && 'en' !== $f['language'] ) {
-			$bits[] = $f['language'];
+		$language = Films::language_label( $f, View::lang() );
+		if ( $language ) {
+			$bits[] = $language;
 		}
 		if ( $prices ) {
 			$g = SiteInfo::ticket_groups();
@@ -57,8 +56,15 @@ final class FilmBlocks {
 		return implode( ' · ', $bits );
 	}
 
+	/** The title of the version being shown, the same on every page language. */
 	public static function title( array $f ): string {
-		return 'fr' === View::lang() && $f['title_fr'] ? $f['title_fr'] : $f['title'];
+		return $f['title'];
+	}
+
+	/** lang="…" for a title in another language than the page, for screen readers. */
+	public static function title_lang( array $f ): string {
+		$l = $f['language'] ?? 'en';
+		return in_array( $l, array( 'en', 'fr', 'crm' ), true ) && $l !== View::lang() ? ' lang="' . esc_attr( $l ) . '"' : '';
 	}
 
 	public static function synopsis( array $f ): string {
@@ -221,7 +227,7 @@ final class FilmBlocks {
 			. '<a href="' . esc_url( $f['url'] ) . '" class="empire-feature__poster" tabindex="-1" aria-hidden="true">' . self::poster( $f, 'empire-poster' ) . '</a>'
 			. '<div class="empire-stack">'
 			. '<p class="empire-eyebrow is-red">' . esc_html( $eyebrow ) . '</p>'
-			. '<h2 class="empire-hd empire-h1"><a href="' . esc_url( $f['url'] ) . '">' . esc_html( self::title( $f ) ) . '</a></h2>'
+			. '<h2 class="empire-hd empire-h1"' . self::title_lang( $f ) . '><a href="' . esc_url( $f['url'] ) . '">' . esc_html( self::title( $f ) ) . '</a></h2>'
 			. '<p class="empire-muted">' . esc_html( self::meta_line( $f, true ) ) . '</p>'
 			. '<ol class="empire-week" aria-label="' . esc_attr( View::t( 'Showtimes this week' ) ) . '">' . $strip . '</ol>'
 			. '<div class="empire-row">' . $buttons
@@ -248,7 +254,7 @@ final class FilmBlocks {
 			);
 			$out .= '<article class="empire-film-card">'
 				. '<a href="' . esc_url( $f['url'] ) . '" tabindex="-1" aria-hidden="true">' . self::poster( $f, 'empire-poster', 'medium_large' ) . '</a>'
-				. '<h3 class="empire-film-card__title"><a href="' . esc_url( $f['url'] ) . '">' . esc_html( self::title( $f ) ) . '</a></h3>'
+				. '<h3 class="empire-film-card__title"' . self::title_lang( $f ) . '><a href="' . esc_url( $f['url'] ) . '">' . esc_html( self::title( $f ) ) . '</a></h3>'
 				. '<p class="empire-small empire-muted">' . esc_html( self::meta_line( $f ) ) . '</p>'
 				. ( 'coming_soon' === $show ? '<p class="empire-small"><b>' . esc_html( self::status_label( $f ) ) . '</b></p>' : '' )
 				. ( $times ? '<p class="empire-small">' . esc_html( implode( ' · ', $times ) ) . '</p>' : '' )
@@ -302,8 +308,8 @@ final class FilmBlocks {
 			. self::poster( $f, 'empire-poster empire-detail__img', 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high' ) )
 			. '<div class="empire-stack">'
 			. '<p class="empire-eyebrow is-red">' . esc_html( self::status_label( $f ) ) . '</p>'
-			. '<h1 class="empire-hd">' . esc_html( $title ) . '</h1>'
-			. ( 'fr' === View::lang() && $f['title_fr'] && $f['title_fr'] !== $f['title'] ? '<p class="empire-muted" lang="en">' . esc_html( $f['title'] ) . '</p>' : '' )
+			. '<h1 class="empire-hd"' . self::title_lang( $f ) . '>' . esc_html( $title ) . '</h1>'
+			. ( 'en' !== $f['language'] && $f['title_en'] && $f['title_en'] !== $f['title'] ? '<p class="empire-muted" lang="en">' . esc_html( $f['title_en'] ) . '</p>' : '' )
 			. '<p class="empire-muted">' . esc_html( self::meta_line( $f, true ) ) . '</p>'
 			. ( $f['tagline'] && 'fr' !== View::lang() ? '<p class="empire-lead"><em>' . esc_html( $f['tagline'] ) . '</em></p>' : '' )
 			. ( $syn ? wpautop( esc_html( $syn ) ) : '' )

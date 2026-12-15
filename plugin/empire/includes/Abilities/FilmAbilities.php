@@ -20,7 +20,7 @@ final class FilmAbilities {
 
 	private static function film_fields(): array {
 		return array(
-			'title'        => S::str( 'Film title as released in Canada.', array( 'maxLength' => 200 ) ),
+			'title'        => S::str( 'Title of the version being shown, as billed in Canada. It is shown on English and French pages alike, so it is the English title unless the print is in French or Cree (then that version\'s title).', array( 'maxLength' => 200 ) ),
 			'synopsis'     => S::text( 'Synopsis, 2–4 sentences, spoiler-free, in your own words.' ),
 			'tagline'      => S::str( 'One-line hook for cards.', array( 'maxLength' => 160 ) ),
 			'rating'       => S::enum( 'Ontario Film Review Board rating. NR when not yet rated.', FilmType::RATINGS ),
@@ -30,11 +30,13 @@ final class FilmAbilities {
 			'start_date'   => S::date( 'First day it plays here' ),
 			'end_date'     => S::date( 'Last day it plays here. Leave out to use the last showtime' ),
 			'release_date' => S::date( 'Canadian release date' ),
-			'language'     => S::enum( 'Language of this print.', array( 'en', 'fr' ) ),
+			'language'     => S::enum( 'Language this print is shown in. Default en (almost every film). Set fr or crm (Cree) only when the owner says the film is shown in that language; other needs language_note.', FilmType::LANGUAGES ),
+			'language_note'    => S::str( 'Optional, shown instead of the standard language label, e.g. "In French with English subtitles" or "In Spanish with English subtitles".', array( 'maxLength' => 120 ) ),
+			'language_note_fr' => S::str( 'The language note in French, e.g. "En français, sous-titres anglais".', array( 'maxLength' => 120 ) ),
 			'trailer_url'  => S::str( 'Official trailer on YouTube or Vimeo (https).', array( 'format' => 'uri' ) ),
 			'director'     => S::str( 'Director(s).', array( 'maxLength' => 200 ) ),
 			'cast'         => S::str( 'Up to five main cast, comma separated.', array( 'maxLength' => 300 ) ),
-			'title_fr'     => S::str( 'Official French-Canadian title.', array( 'maxLength' => 200 ) ),
+			'title_en'     => S::str( 'English title, only when the print is not in English: shown small under the title.', array( 'maxLength' => 200 ) ),
 			'synopsis_fr'  => S::text( 'French synopsis (translate yours).' ),
 			'tmdb_id'      => S::int( 'The Movie Database id, if known.' ),
 			'imdb_id'      => S::str( 'IMDb id, e.g. tt1234567.', array( 'pattern' => '^tt\d+$' ) ),
@@ -220,7 +222,17 @@ final class FilmAbilities {
 		return array( $slots, $warnings );
 	}
 
+	/** A print in another language must say which one. */
+	private static function check_language( array $in, int $id = 0 ): void {
+		$lang = $in['language'] ?? ( $id ? Films::language( $id ) : 'en' );
+		$note = array_key_exists( 'language_note', $in ) ? (string) $in['language_note'] : ( $id ? (string) Films::meta( $id, 'language_note' ) : '' );
+		if ( 'other' === $lang && '' === trim( $note ) ) {
+			throw new \InvalidArgumentException( 'language "other" needs a language_note naming the language, e.g. "In Spanish with English subtitles".' );
+		}
+	}
+
 	public static function add_film( array $in ): array {
+		self::check_language( $in );
 		[ $slots, $warnings ] = self::check_schedule( $in );
 		if ( Films::find( $in['title'] ) ) {
 			$warnings[] = 'A film with this title already exists; this adds a second one. Use update-film to change the existing one.';
@@ -279,6 +291,7 @@ final class FilmAbilities {
 	public static function update_film( array $in ): array {
 		$id = self::film_id( $in['film'] );
 		unset( $in['film'] );
+		self::check_language( $in, $id );
 		[ , $warnings ] = self::check_schedule( $in );
 		$r = Films::save( $in, $id );
 		if ( is_wp_error( $r ) ) {

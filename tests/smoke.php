@@ -51,7 +51,6 @@ $film = $run(
 		'runtime'     => 104,
 		'genres'      => array( 'Family', 'Adventure' ),
 		'trailer_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-		'title_fr'    => 'Le film test',
 		'showtimes'   => array(
 			array( 'date' => $day( 0 ), 'times' => array( '23:58' ) ),
 			array( 'date' => $day( 1 ), 'times' => array( '16:00', '19:00' ) ),
@@ -62,6 +61,16 @@ $film = $run(
 );
 $ok( ! is_wp_error( $film ) && ! empty( $film['film_id'] ) && 'publish' === $film['status'] && 'now_playing' === $film['lifecycle'], 'add-film publishes a film now playing' . ( is_wp_error( $film ) ? ': ' . $film->get_error_message() : '' ) );
 $ok( ! is_wp_error( $film ) && ! empty( $film['poster_upload_link'] ), 'no poster: an upload link comes back' );
+
+// Language: the title is the version shown, the same on /fr/; only the label changes.
+$picture = \Empire\Films\Films::get( (int) $film['film_id'], false );
+$ok( 'en' === $picture['language'] && 'Test Picture' === \Empire\Films\Films::title( (int) $film['film_id'], 'fr' ), 'an English film keeps its English title in French' );
+$ok( '' === \Empire\Films\Films::language_label( $picture, 'en' ) && 'En anglais' === \Empire\Films\Films::language_label( $picture, 'fr' ), 'English print: no label in English, "En anglais" in French' );
+$french = $run( 'empire/add-film', array( 'title' => 'Le film d’ici', 'title_en' => 'The Film From Here', 'language' => 'fr', 'rating' => 'G', 'start_date' => $day( 30 ), 'publish' => true ) );
+$ff     = ! is_wp_error( $french ) ? \Empire\Films\Films::get( (int) $french['film_id'], false ) : array();
+$ok( $ff && 'In French' === \Empire\Films\Films::language_label( $ff, 'en' ) && '' === \Empire\Films\Films::language_label( $ff, 'fr' ), 'French print: "In French" in English, no label in French' );
+$other = $run( 'empire/add-film', array( 'title' => 'Otra', 'language' => 'other', 'dry_run' => true ) );
+$ok( is_wp_error( $other ), 'language other without a note is refused' );
 
 $soon = $run( 'empire/add-film', array( 'title' => 'Coming Attraction', 'rating' => 'G', 'start_date' => $day( 20 ), 'publish' => true ) );
 $ok( ! is_wp_error( $soon ) && 'coming_soon' === $soon['lifecycle'], 'a future film is coming soon' );

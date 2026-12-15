@@ -22,11 +22,13 @@ final class FilmType {
 		'start_date'   => array( 'string', 'First day it plays here (Y-m-d).' ),
 		'end_date'     => array( 'string', 'Last day it plays here (Y-m-d). Empty: the day of its last showtime.' ),
 		'release_date' => array( 'string', 'General release date (Y-m-d).' ),
-		'language'     => array( 'string', 'Spoken language of this print: en or fr.' ),
+		'language'     => array( 'string', 'Language this print is shown in: en (default), fr, crm (Cree) or other.' ),
+		'language_note'    => array( 'string', 'Optional language note, e.g. "In Spanish with English subtitles". Replaces the standard label.' ),
+		'language_note_fr' => array( 'string', 'The language note in French.' ),
 		'trailer_url'  => array( 'string', 'YouTube or Vimeo link to the official trailer.' ),
 		'director'     => array( 'string', 'Director(s).' ),
 		'cast'         => array( 'string', 'Main cast, comma separated.' ),
-		'title_fr'     => array( 'string', 'French title.' ),
+		'title_en'     => array( 'string', 'English title, only for a print shown in another language.' ),
 		'synopsis_fr'  => array( 'string', 'French synopsis.' ),
 		'tmdb_id'      => array( 'integer', 'The Movie Database id.' ),
 		'imdb_id'      => array( 'string', 'IMDb id (tt…).' ),
@@ -37,6 +39,14 @@ final class FilmType {
 	);
 
 	public const RATINGS = array( 'G', 'PG', '14A', '18A', 'R', 'NR' );
+
+	/**
+	 * Languages a print can be shown in. A film's title is always the title of
+	 * the version being shown, on every page language: an English print keeps
+	 * its English title on /fr/ too, so nobody mistakes it for the French
+	 * version. "other" needs a language note.
+	 */
+	public const LANGUAGES = array( 'en', 'fr', 'crm', 'other' );
 
 	public static function register(): void {
 		add_action( 'init', array( self::class, 'init' ) );
