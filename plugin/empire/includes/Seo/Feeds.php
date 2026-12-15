@@ -236,11 +236,11 @@ final class Feeds {
 			$s = Showtimes::get( $id );
 			if ( $s && 'publish' === get_post_status( $s['film_id'] ) ) {
 				$events = self::showtime_events( array( $s ) );
-				$name   = get_the_title( $s['film_id'] );
+				$name   = Films::title( (int) $s['film_id'] );
 			}
 		} elseif ( 'film' === $m[1] && FilmType::POST_TYPE === get_post_type( $id ) && 'publish' === get_post_status( $id ) ) {
 			$events = self::showtime_events( Showtimes::for_film( $id, false, false ) );
-			$name   = get_the_title( $id );
+			$name   = Films::title( $id );
 		} elseif ( 'event' === $m[1] ) {
 			$e = Events::get( $id );
 			if ( $e && 'publish' === $e['status'] && ( $start = Time::parse( $e['starts'] ) ) ) {
@@ -311,7 +311,7 @@ final class Feeds {
 			$out[] = '';
 			foreach ( $soon as $id ) {
 				$o     = FilmBlocks::opens( $id );
-				$out[] = '- [' . get_the_title( $id ) . '](' . get_permalink( $id ) . ')' . ( $o ? ', opens ' . $o : '' );
+				$out[] = '- [' . Films::title( $id ) . '](' . get_permalink( $id ) . ')' . ( $o ? ', opens ' . $o : '' );
 			}
 		}
 		$events = Events::upcoming( 10 );

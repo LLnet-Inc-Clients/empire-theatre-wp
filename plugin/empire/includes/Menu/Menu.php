@@ -143,7 +143,7 @@ final class Menu {
 		);
 		$hits = array();
 		foreach ( $ids as $id ) {
-			if ( mb_strtolower( get_the_title( $id ) ) === $name || mb_strtolower( (string) self::meta( $id, 'name_fr' ) ) === $name ) {
+			if ( mb_strtolower( (string) get_post_field( 'post_title', $id, 'raw' ) ) === $name || mb_strtolower( (string) self::meta( $id, 'name_fr' ) ) === $name ) {
 				$hits[] = $id;
 			}
 		}
