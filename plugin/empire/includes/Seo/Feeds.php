@@ -272,7 +272,7 @@ final class Feeds {
 		$out  = array();
 		$out[] = '# ' . $b['name'];
 		$out[] = '';
-		$out[] = '> One-screen movie theatre with its own kitchen, ice cream window and arcade in ' . $a['city'] . ', Ontario, Canada. Also live shows, PlayStation parties on the big screen, private screenings and birthdays. Service in English and French.';
+		$out[] = '> One-screen movie theatre with its own kitchen, ice cream window and arcade in ' . $a['city'] . ', Ontario, Canada. Also live shows, PlayStation parties, private screenings and birthdays. Service in English and French.';
 		$out[] = '';
 		$out[] = '## Key facts';
 		$out[] = '';
