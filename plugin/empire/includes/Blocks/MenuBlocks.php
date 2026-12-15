@@ -242,7 +242,7 @@ final class MenuBlocks {
 			$out .= '<section class="empire-menu__section" id="' . esc_attr( $s['slug'] ) . '" aria-labelledby="empire-m-' . esc_attr( $s['slug'] ) . '">'
 				. '<h2 class="empire-hd empire-menu__hd" id="empire-m-' . esc_attr( $s['slug'] ) . '">' . esc_html( self::section_name( $s ) ) . '</h2>'
 				. ( $note ? '<p class="empire-muted empire-menu__note">' . esc_html( $note ) . '</p>' : '' )
-				. ( in_array( $s['slug'], array( 'icecream', 'slushies' ), true ) ? self::flavours_html( 'icecream' === $s['slug'] ) : '' )
+				. ( 'icecream' === $s['slug'] ? self::flavours_html() : '' )
 				. '<ul class="empire-menu__items">';
 			foreach ( $s['items'] as $i ) {
 				$desc  = self::desc( $i );
