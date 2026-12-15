@@ -1,26 +1,62 @@
 name: Release
 
+# Publishes a GitHub release with the plugin zip whenever main carries a
+# plugin version that has no release yet: bump the version in
+# plugin/empire/empire.php, merge to main, and v<version> is tagged and
+# released. Pushing a v* tag by hand still works, and running the workflow
+# from the Actions tab retries a failed release.
 on:
   push:
+    branches: [main]
     tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: PHP syntax check
-        run: find plugin -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
-      - name: JavaScript syntax check
-        run: for f in plugin/empire/assets/js/*.js; do node --check "$f"; done
-      - name: Build zip
-        run: ./bin/build-zip.sh
-      - name: Publish release
+      - name: Read version
+        id: version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/empire.zip "dist/empire-${GITHUB_REF_NAME#v}.zip" \
-            --title "Empire $GITHUB_REF_NAME" --generate-notes
+          version=$(sed -n "s/^ \* Version: *//p" plugin/empire/empire.php | tr -d '[:space:]')
+          tag="v$version"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match plugin version $version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag already exists: nothing to do. Bump the version to publish a new one."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: PHP syntax check
+        if: steps.version.outputs.skip == 'false'
+        run: find plugin -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: JavaScript syntax check
+        if: steps.version.outputs.skip == 'false'
+        run: for f in plugin/empire/assets/js/*.js; do node --check "$f"; done
+      - name: Build zip
+        if: steps.version.outputs.skip == 'false'
+        run: ./bin/build-zip.sh
+      - name: Publish release
+        if: steps.version.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "$TAG" dist/empire.zip "dist/empire-$VERSION.zip" \
+            --target "$GITHUB_SHA" --title "Empire $TAG" --generate-notes

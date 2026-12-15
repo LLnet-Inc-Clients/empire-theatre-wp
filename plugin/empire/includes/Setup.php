@@ -2,7 +2,7 @@
 /**
  * One-shot site setup: the public pages, the static front page and the theme's
  * header and footer parts. Safe to run again: existing pages are left alone
- * unless `refresh` is set.
+ * unless `refresh` is set, and a refresh keeps the photos chosen for blocks.
  *
  * @package Empire
  */
@@ -74,7 +74,8 @@ final class Setup {
 					'post_content' => $content,
 				);
 				if ( $existing ) {
-					$data['ID'] = $existing->ID;
+					$data['ID']           = $existing->ID;
+					$data['post_content'] = self::keep_images( $existing->post_content, $content );
 				}
 				$id = wp_insert_post( wp_slash( $data ), true );
 				if ( is_wp_error( $id ) ) {
@@ -101,6 +102,36 @@ final class Setup {
 		update_option( 'empire_flush_rewrites', 1 );
 		Audit::log( 'setup_pages', 'settings', 0, $refresh ? 'Pages refreshed' : 'Pages set up' );
 		return $report;
+	}
+
+	/**
+	 * Carry each block's chosen photo (imageId) from the old content into the
+	 * rebuilt content, so a refresh changes the layout but not the pictures.
+	 */
+	public static function keep_images( string $old, string $new ): string {
+		$chosen  = array();
+		$collect = static function ( array $blocks ) use ( &$collect, &$chosen ): void {
+			foreach ( $blocks as $b ) {
+				if ( $b['blockName'] && ! empty( $b['attrs']['imageId'] ) && ! isset( $chosen[ $b['blockName'] ] ) ) {
+					$chosen[ $b['blockName'] ] = (int) $b['attrs']['imageId'];
+				}
+				$collect( $b['innerBlocks'] );
+			}
+		};
+		$collect( parse_blocks( $old ) );
+		if ( ! $chosen ) {
+			return $new;
+		}
+		$apply = static function ( array $blocks ) use ( &$apply, $chosen ): array {
+			foreach ( $blocks as &$b ) {
+				if ( isset( $chosen[ $b['blockName'] ] ) && empty( $b['attrs']['imageId'] ) ) {
+					$b['attrs']['imageId'] = $chosen[ $b['blockName'] ];
+				}
+				$b['innerBlocks'] = $apply( $b['innerBlocks'] );
+			}
+			return $blocks;
+		};
+		return serialize_blocks( $apply( parse_blocks( $new ) ) );
 	}
 
 	/**

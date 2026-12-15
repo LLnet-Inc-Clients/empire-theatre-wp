@@ -51,7 +51,6 @@ $film = $run(
 		'runtime'     => 104,
 		'genres'      => array( 'Family', 'Adventure' ),
 		'trailer_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-		'title_fr'    => 'Le film test',
 		'showtimes'   => array(
 			array( 'date' => $day( 0 ), 'times' => array( '23:58' ) ),
 			array( 'date' => $day( 1 ), 'times' => array( '16:00', '19:00' ) ),
@@ -62,6 +61,16 @@ $film = $run(
 );
 $ok( ! is_wp_error( $film ) && ! empty( $film['film_id'] ) && 'publish' === $film['status'] && 'now_playing' === $film['lifecycle'], 'add-film publishes a film now playing' . ( is_wp_error( $film ) ? ': ' . $film->get_error_message() : '' ) );
 $ok( ! is_wp_error( $film ) && ! empty( $film['poster_upload_link'] ), 'no poster: an upload link comes back' );
+
+// Language: the title is the version shown, the same on /fr/; only the label changes.
+$picture = \Empire\Films\Films::get( (int) $film['film_id'], false );
+$ok( 'en' === $picture['language'] && 'Test Picture' === \Empire\Films\Films::title( (int) $film['film_id'], 'fr' ), 'an English film keeps its English title in French' );
+$ok( '' === \Empire\Films\Films::language_label( $picture, 'en' ) && 'En anglais' === \Empire\Films\Films::language_label( $picture, 'fr' ), 'English print: no label in English, "En anglais" in French' );
+$french = $run( 'empire/add-film', array( 'title' => 'Le film d’ici', 'title_en' => 'The Film From Here', 'language' => 'fr', 'rating' => 'G', 'start_date' => $day( 30 ), 'publish' => true ) );
+$ff     = ! is_wp_error( $french ) ? \Empire\Films\Films::get( (int) $french['film_id'], false ) : array();
+$ok( $ff && 'In French' === \Empire\Films\Films::language_label( $ff, 'en' ) && '' === \Empire\Films\Films::language_label( $ff, 'fr' ), 'French print: "In French" in English, no label in French' );
+$other = $run( 'empire/add-film', array( 'title' => 'Otra', 'language' => 'other', 'dry_run' => true ) );
+$ok( is_wp_error( $other ), 'language other without a note is refused' );
 
 $soon = $run( 'empire/add-film', array( 'title' => 'Coming Attraction', 'rating' => 'G', 'start_date' => $day( 20 ), 'publish' => true ) );
 $ok( ! is_wp_error( $soon ) && 'coming_soon' === $soon['lifecycle'], 'a future film is coming soon' );
@@ -208,6 +217,16 @@ delete_transient( 'empire_privacy_cleanup' );
 \Empire\Privacy::cleanup();
 $old = $wpdb->get_row( "SELECT name, phone, email FROM $ot WHERE created_at = '2020-01-01 00:00:00'", ARRAY_A ); // phpcs:ignore
 $ok( $old && '' === $old['name'] . $old['phone'] . $old['email'], 'privacy clean-up strips old orders' );
+
+echo "Redirects and photos\n";
+foreach ( array( 'now-playing/' => 'movies/', 'our-theater/' => 'movies/#coming-soon', 'frozen-treats/' => 'menu/#icecream', 'contact/' => 'visit/', 'fr/contact/' => 'fr/visit/' ) as $from => $to ) {
+	$res = wp_remote_get( home_url( '/' . $from ), array( 'redirection' => 0, 'timeout' => 20 ) );
+	$ok( 301 === wp_remote_retrieve_response_code( $res ) && home_url( '/' . $to ) === wp_remote_retrieve_header( $res, 'location' ), "GET /$from → 301 to /$to" );
+}
+$home_id = (int) get_option( 'page_on_front' );
+wp_update_post( array( 'ID' => $home_id, 'post_content' => str_replace( '<!-- wp:empire/hero /-->', '<!-- wp:empire/hero {"imageId":4242} /-->', get_post_field( 'post_content', $home_id ) ) ) );
+$run( 'empire/setup-pages', array( 'refresh' => true ) );
+$ok( str_contains( get_post_field( 'post_content', $home_id ), '"imageId":4242' ), 'setup-pages refresh keeps the hero photo' );
 
 echo "Permissions\n";
 $u = wp_insert_user( array( 'user_login' => 'nobody_' . wp_rand(), 'user_pass' => wp_generate_password(), 'role' => 'subscriber' ) );

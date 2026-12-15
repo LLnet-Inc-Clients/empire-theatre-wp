@@ -103,12 +103,13 @@ final class Feeds {
 				$films[ $fid ] = array(
 					'id'          => $fid,
 					'title'       => $f['title'],
-					'title_fr'    => $f['title_fr'] ?: null,
+					'title_en'    => 'en' !== $f['language'] && $f['title_en'] ? $f['title_en'] : null,
 					'url'         => $f['url'],
 					'rating'      => $f['rating'] ?: null,
 					'runtime_min' => $f['runtime'],
 					'genres'      => $f['genres'],
-					'language'    => $f['language'] ?: null,
+					'language'    => $f['language'],
+					'language_note' => Films::language_label( $f, 'en' ) ?: null,
 					'poster'      => $f['poster'],
 					'trailer'     => $f['trailer_url'] ?: null,
 					'synopsis'    => $f['synopsis'] ?: null,
@@ -215,7 +216,7 @@ final class Feeds {
 				'start'       => $start,
 				'end'         => $start->modify( '+' . ( max( 60, (int) $f['runtime'] ?: 120 ) + 15 ) . ' minutes' ),
 				'title'       => $f['title'] . ( $f['rating'] ? ' (' . $f['rating'] . ')' : '' ) . ' · Empire Theatre',
-				'description' => trim( ( $s['label'] ? $s['label'] . "\n" : '' ) . $f['url'] ),
+				'description' => trim( ( Films::language_label( $f, 'en' ) ? Films::language_label( $f, 'en' ) . "\n" : '' ) . ( $s['label'] ? $s['label'] . "\n" : '' ) . $f['url'] ),
 				'url'         => $f['url'],
 				'cancelled'   => 'cancelled' === $s['status'],
 			);
@@ -301,7 +302,7 @@ final class Feeds {
 		}
 		foreach ( $now as $id ) {
 			$f     = Films::get( $id );
-			$out[] = '- [' . $f['title'] . '](' . $f['url'] . ')' . ( $f['rating'] ? ' (' . $f['rating'] . ')' : '' ) . ': ' . str_replace( "\n", '; ', Showtimes::describe( array_filter( $f['showtimes'], static fn( $s ) => 'cancelled' !== $s['status'] ) ) );
+			$out[] = '- [' . $f['title'] . '](' . $f['url'] . ')' . ( $f['rating'] ? ' (' . $f['rating'] . ')' : '' ) . ( Films::language_label( $f, 'en' ) ? ', ' . Films::language_label( $f, 'en' ) : '' ) . ': ' . str_replace( "\n", '; ', Showtimes::describe( array_filter( $f['showtimes'], static fn( $s ) => 'cancelled' !== $s['status'] ) ) );
 		}
 		$soon = Films::list( 'coming_soon', 10 );
 		if ( $soon ) {

@@ -173,15 +173,31 @@ final class View {
 	}
 
 	/** Attributes for a responsive attachment image. */
+	/**
+	 * An attachment image. `max_width` in $attrs leaves larger files out of the
+	 * srcset, so a high-density screen can't pull a 2048 px original into a
+	 * small slot; pair it with a $size no wider than the cap (WordPress always
+	 * keeps the src file) and a `sizes` that matches the layout.
+	 */
 	public static function image( int $id, string $size, string $class = '', array $attrs = array() ): string {
 		if ( ! $id ) {
 			return '';
 		}
+		$max = (int) ( $attrs['max_width'] ?? 0 );
+		unset( $attrs['max_width'] );
 		$attrs = array_merge( array( 'class' => $class, 'decoding' => 'async' ), $attrs );
 		if ( ! isset( $attrs['loading'] ) ) {
 			$attrs['loading'] = 'lazy';
 		}
-		return wp_get_attachment_image( $id, $size, false, $attrs );
+		$cap = static fn() => $max;
+		if ( $max ) {
+			add_filter( 'max_srcset_image_width', $cap );
+		}
+		$html = wp_get_attachment_image( $id, $size, false, $attrs );
+		if ( $max ) {
+			remove_filter( 'max_srcset_image_width', $cap );
+		}
+		return $html;
 	}
 
 	/** The Empire wordmark, drawn from the blade sign. */

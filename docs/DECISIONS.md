@@ -4,7 +4,7 @@
 
 | Topic | Decision |
 |---|---|
-| Source | Public repo `LLnet-Inc-Clients/empire-theatre-wp`, GPL-2.0-or-later. Releases built by GitHub Actions on `v*` tags. |
+| Source | Public repo `LLnet-Inc-Clients/empire-theatre-wp`, GPL-2.0-or-later. Releases built by GitHub Actions: a merge to `main` carrying a new plugin version tags `v<version>` and publishes the release (decided 2026-12-15, because Claude’s session can push only its own branch, not tags or `main`). A `v*` tag pushed by hand still works. |
 | Shipping | A real plugin installed with `wp_install_plugin` from the release asset, activated on new.empirecochrane.ca only. No Code Tools, no snippets, nothing network-wide, no wp-config changes. |
 | Design | Direction **B, “Main Street”**: red, blue, pink and gold, Archivo Black headings, Inter body, checkered strip. Fonts are self-hosted. |
 | Pages | Built from Empire blocks by `empire/setup-pages`; the owner never edits layout. Page templates `empire-home` and `empire-page` come from the plugin. The theme’s header and footer parts are replaced with the Empire header and footer. |
@@ -14,10 +14,12 @@
 | Mail | Sent from wordpress@llnet-inc.ca for now. |
 | Owner’s Claude | Easy MCP AI with a key limited to Empire abilities. Claude finds posters online; an upload link is the fallback. |
 | Languages | English and French publish together (Claude translates). Moose Cree only for labels a fluent speaker has verified. “Meegwetch” was dropped from the footer: it isn’t clearly Moose Cree. |
+| Film titles and language | Decided 2026-12-15. A film’s title is the title of the version being shown, the same on English and French pages, so an English film is never mistaken for the French version. Almost every film is English. Translate the title into French or Cree only when the film is shown in that language. Each film has a language field (plugin 0.1.2): `en` (default), `fr`, `crm` (Cree) or `other` (needs a note). A label appears when the film isn’t in the page’s language (“En anglais” on French pages, “In French” on English pages) or when there is a note, such as subtitles. A film shown in French or Cree can show its English title as a small second line. The old French-title field is retired. |
+| Migrated data | Decided 2026-12-15. Information from the old site goes in as is (e.g. the Avengers: Doomsday showtimes, Dec 18–24). Corrections are made when the first production version goes live. |
 | Bookings | Data model now (booking requests table, kinds); calendar later. |
 | Sign-ups | Double opt-in for “tell me when it opens”. |
 | Privacy | Order contact details erased after 180 days; spent sign-ups deleted after 30 days. Trailers load from YouTube only on click, with the poster as the cover. |
-| Images | Bring over only images used on current pages. No menu photos yet. |
+| Images | Bring over only images used on current pages. No menu photos yet. Sizes WordPress generates from a JPEG are WebP at quality 70 (plugin 0.1.4, 2026-12-15). The original upload stays JPEG and is used for link previews (`og:image`), because not every app shows WebP there. |
 | Parties page | Text taken from the old home page (“One of a kind gaming experience”, “Help us continue to provide entertainment for northern Ontario”). GoFundMe link carried over: https://gofund.me/6d8ed176. |
 
 ## Open items (need the owner)
@@ -35,18 +37,50 @@ Confirm or provide:
 - [ ] Does the till apply the $4 rule? (It’s on until told otherwise.)
 - [ ] Party prices and what’s included; how many arcade machines; whether gift cards are sold at the counter.
 - [ ] A fluent Moose Cree speaker to verify labels.
+- [ ] Ice cream and frozen treats list (flavours, sizes, sundaes, sorbet, slush). The old Frozen Treats page had photos only, no list; the old exterior banner says “24 flavors of soft serve”. Until the ice cream section has items, `/menu/#icecream` has no anchor and lands at the top of the menu.
+- [ ] Menu details from the migration: what “cold sandwich option” means (a separate cold sandwich, or the hot sandwiches served cold?); whether soup, salad, panini and dessert should be daily specials instead of fixed items; which items get dietary labels (no labels were set, not even vegetarian on the veggie burger); is the soft-serve-on-a-Krispy-Kreme-doughnut still sold?
+- [ ] Photos of the arcade, a birthday party and a live show (none on the old site).
 
 Set up later:
 
 - [ ] orders@empirecochrane.ca as the sender (SPF/DKIM on the domain).
 - [ ] Google Business Profile: hours, link, menu link.
 - [ ] Booking calendar, newsletter, loyalty card, online gift cards, online ticket sales (each showtime already has a price group, capacity and seats-sold count to build on).
+- [ ] Plugin: alt text is English on /fr/ pages too (WordPress keeps one alt text per image; there is no French alt field yet).
+- [ ] Plugin: the French home page title is just “Accueil”, without the site name (English shows the site name).
 
 ## Before launch
 
-- [ ] Migrate the images used on current pages, with alt text.
-- [ ] Migrate the menu (from the old Menu page) with prices unconfirmed.
-- [ ] 301 redirects: `/now-playing/` → `/movies/`, `/our-theater/` → `/movies/#coming-soon`, `/frozen-treats/` → `/menu/#icecream`, `/contact/` → `/visit/`, `/menu/` stays.
-- [ ] Check the site’s timezone is America/Toronto.
-- [ ] Home page weight under 500 KB (it’s about 155 KB locally without photos).
+- [x] **Images** — 18 images from the old pages are in the new media library with alt text (ids 19–36). Placed 2026-12-15: home hero = exterior in summer (19); ice cream block = banana split (32); PlayStation parties = PS5 on the big screen (23); private screenings = auditorium seats (25); support the Empire = vintage postcard (20). The three party photos also show in the home page’s parties band. A `setup-pages` refresh keeps the hero and ice cream photos (0.1.1; tested on new.empirecochrane.ca 2026-12-15). Uploaded but no slot yet: title card (21), cow mascot (22), split-screen gaming (24), dining room (26), food and ice cream photos (27–36, kept for when menu photos are decided).
+  Not brought over: the ticket-price graphic (the ticket prices block replaces it), the duplicate seats photo, two generic stock graphics (“Now showing” marquee, “Stand up comedy”), a stock sorbet graphic claiming “less calories”, and Slush Puppie brand artwork. Film posters (Avengers: Doomsday, January coming-soon) go in with the films, not here.
+- [x] **Menu** — 30 kitchen items from the old Menu page (id 8), English and French names, no price and `price_confirmed: false`. Published 2026-12-15: /menu/ shows them with “Price TBC” (“Prix à confirmer” in French).
+- [x] **Avengers: Doomsday** — published 2026-12-15 (film 79) with the old site’s 9 showtimes, Dec 18–24 (PG and 150 min as the old site says; IMDb tt21357150). Poster: on the developer’s instruction, the image from the live site (empirecochrane.ca) was used, because Marvel, Disney, Wikipedia and TMDB can’t be reached from Claude’s session. It has no title, may be fan-made, and says “December 18th to 30th” while the showtimes end on the 24th. Kept as is (see “Migrated data”). Swap in an official poster at launch if wanted.
+- [x] **Remove the French test film** (removed 2026-12-15; in the trash, its page now 404) “Le film d’essai” (film 82, one showing Jan 10, 2027), added 2026-12-15 to check how a film shown in French displays. Checked: the title stays French on both pages, the English title shows underneath, “In French” shows on English pages, nothing extra shows on French pages, and `lang="fr"` is set. Remove it with `empire/remove-film` before launch.
+- [ ] **January films** — the old Coming Soon page has three posters for January and no titles; enter them once the owner names them.
+- [x] **301 redirects** — in plugin 0.1.1 (`includes/Redirects.php`), installed on new.empirecochrane.ca 2026-12-15 and tested: all four old paths, the /fr/ versions, no trailing slash and capitals answer 301 to the right page; unknown paths stay 404. On launch day, recheck them on empirecochrane.ca.
+- [x] Site timezone is America/Toronto (checked 2026-12-15).
+- [x] **Home page weight under 500 KB.** Measured 2026-12-15 in a browser, scrolled to the bottom, with the five photos, on 0.1.1 after regenerating images 19–36 at quality 70: 312 KB on a standard screen, 403 KB on a retina desktop, 426 KB on an iPhone (on 0.1.0 it was 627–629 KB on those two). Recheck whenever a photo is added to the home page. With the Avengers poster added it went over (531 KB retina, 554 KB iPhone). It is back under since 0.1.4 switched generated sizes to WebP and images 19–36 and the poster (84) were regenerated, 2026-12-15: 347 KB standard screen, 405 KB retina desktop, 416 KB iPhone. Largest files now: hero 80 KB, page HTML 73 KB, poster 47 KB.
+- [ ] Rename the site from “Empire Theatre Cochrane (redesign)” to “Empire Theatre Cochrane”.
 - [ ] If the site sits behind a proxy or CDN, every visitor can share one IP address and trip the order rate limit; check `REMOTE_ADDR` on the live server.
+
+## Launch-day redirect plan
+
+On launch, empirecochrane.ca points at the new site, so the old URLs have to be answered by the new site. Custom code lives only in the Empire plugin, so the redirects ship in a plugin release (no redirect plugin, nothing at the server or network level).
+
+| Old URL | 301 to | Note |
+|---|---|---|
+| `/now-playing/` | `/movies/` | |
+| `/our-theater/` | `/movies/#coming-soon` | anchor exists now |
+| `/frozen-treats/` | `/menu/#icecream` | anchor appears once the ice cream section has items |
+| `/contact/` | `/visit/` | the old contact form (bookings) has no equivalent yet |
+| `/menu/` | stays | same slug on the new site |
+| `/home/` | `/` | WordPress already does this |
+
+How: a small `Redirects` class in the plugin, hooked on `template_redirect`, acting **only on a 404** (so a real page with that slug always wins), mapping the old path to `Settings::get('pages')` slugs, `wp_safe_redirect( $url, 301 )`. A `#fragment` in `Location` is allowed and browsers keep it. Safe to ship before launch: those paths are 404 on the new site today.
+
+Launch-day steps:
+
+1. Done 2026-12-15: plugin 0.1.1 installed on new.empirecochrane.ca, built with `bin/build-zip.sh` from commit e6a40fc (sha256 e4e9de63…ee2c6) and installed from the media library (item 69), as 0.1.0 was. Then 0.1.2 (film language field) from commit 243fa0b (sha256 82477647…b960bab, media item 81), tested the same day: every page and its /fr/ version 200 with no PHP errors, feeds OK. Then 0.1.3 (poster `sizes`) from commit c07069d (sha256 950860aa…bb61f7, media item 85). Then 0.1.4 (WebP) from commit a1facbd (sha256 068f6f9d…ecbc0, media item 86). Releases: merging the branch’s pull request into `main` publishes `v0.1.4`, tagged on the merge. 0.1.1–0.1.3 get no release; 0.1.4 replaces them.
+2. Move the domain: the old site to an archive address, then empirecochrane.ca onto the new site. This is a Network Admin › Sites change, outside what Claude may touch: the developer does it.
+3. Check each old URL returns 301 to the right page, the new pages return 200, and `/showtimes.json`, `/showtimes.ics` and `/llms.txt` answer on the new domain.
+4. Known gap: old image links (`/wp-content/uploads/sites/2/…`, shared on Facebook) are served by the web server, not WordPress, so they 404 after the move. Low priority.

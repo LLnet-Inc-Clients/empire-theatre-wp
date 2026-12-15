@@ -9,7 +9,7 @@ if [ "$version" != "$const" ]; then
   echo "Version header ($version) and EMPIRE_VERSION ($const) differ." >&2
   exit 1
 fi
-if [ -n "${GITHUB_REF_NAME:-}" ] && [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+if [ "${GITHUB_REF_TYPE:-}" = tag ] && [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
   echo "Tag ${GITHUB_REF_NAME} does not match plugin version $version." >&2
   exit 1
 fi

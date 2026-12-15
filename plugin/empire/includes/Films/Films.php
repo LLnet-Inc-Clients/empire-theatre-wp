@@ -75,15 +75,56 @@ final class Films {
 		return array_slice( $out, 0, $limit );
 	}
 
-	/** Display title in a language. */
-	public static function title( int $id, string $lang = 'en' ): string {
-		if ( 'fr' === $lang ) {
-			$fr = (string) self::meta( $id, 'title_fr' );
-			if ( $fr ) {
-				return $fr;
-			}
-		}
+	/**
+	 * Display title: the title of the version being shown, the same on every
+	 * page language (see FilmType::LANGUAGES). $lang is kept for callers.
+	 */
+	public static function title( int $id, string $lang = 'en' ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
 		return html_entity_decode( get_the_title( $id ), ENT_QUOTES, 'UTF-8' ); // Plain text: mail, ICS and JSON escape it themselves.
+	}
+
+	/** Standard labels by print language: [English, French]. */
+	private const LANGUAGE_LABELS = array(
+		'en'  => array( 'In English', 'En anglais' ),
+		'fr'  => array( 'In French', 'En français' ),
+		'crm' => array( 'In Cree', 'En cri' ),
+	);
+
+	/** Language of a print: en unless set. */
+	public static function language( int $id ): string {
+		$l = (string) self::meta( $id, 'language' );
+		return in_array( $l, FilmType::LANGUAGES, true ) ? $l : 'en';
+	}
+
+	/**
+	 * The language label to show on a page in $page_lang (en or fr), or '' when
+	 * none is needed. Shown when there is a note (subtitles, another language)
+	 * or when the print is not in the page's language: an English film says
+	 * "En anglais" on French pages and nothing on English ones.
+	 *
+	 * @param array $f language, language_note, language_note_fr.
+	 */
+	public static function language_label( array $f, string $page_lang ): string {
+		$fr   = 'fr' === $page_lang;
+		$lang = in_array( $f['language'] ?? '', FilmType::LANGUAGES, true ) ? $f['language'] : 'en';
+		$note = trim( (string) ( $fr ? ( $f['language_note_fr'] ?? '' ) : ( $f['language_note'] ?? '' ) ) );
+		if ( $note ) {
+			return $note;
+		}
+		$std = self::LANGUAGE_LABELS[ $lang ][ $fr ? 1 : 0 ] ?? '';
+		if ( $std && $lang !== ( $fr ? 'fr' : 'en' ) ) {
+			return $std;
+		}
+		return $fr ? trim( (string) ( $f['language_note'] ?? '' ) ) : ''; // No French note: the English one beats nothing.
+	}
+
+	/** The language fields of a film, for language_label(). */
+	public static function language_info( int $id ): array {
+		return array(
+			'language'         => self::language( $id ),
+			'language_note'    => (string) self::meta( $id, 'language_note' ),
+			'language_note_fr' => (string) self::meta( $id, 'language_note_fr' ),
+		);
 	}
 
 	public static function synopsis( int $id, string $lang = 'en' ): string {
@@ -106,7 +147,6 @@ final class Films {
 		$out    = array(
 			'id'          => $id,
 			'title'       => html_entity_decode( $post->post_title, ENT_QUOTES, 'UTF-8' ),
-			'title_fr'    => (string) self::meta( $id, 'title_fr' ),
 			'status'      => $post->post_status,
 			'lifecycle'   => self::lifecycle( $id ),
 			'url'         => get_permalink( $id ),
@@ -118,12 +158,13 @@ final class Films {
 			'poster_id'   => $poster ?: null,
 		);
 		foreach ( array_keys( FilmType::FIELDS ) as $key ) {
-			if ( in_array( $key, array( 'title_fr', 'synopsis_fr' ), true ) ) {
+			if ( 'synopsis_fr' === $key ) {
 				continue;
 			}
 			$val          = self::meta( $id, $key );
 			$out[ $key ]  = 'runtime' === $key || 'tmdb_id' === $key ? ( $val ? (int) $val : null ) : ( 'announce' === $key ? (bool) $val : (string) $val );
 		}
+		$out['language'] = self::language( $id );
 		if ( is_wp_error( $out['genres'] ) ) {
 			$out['genres'] = array();
 		}
@@ -267,7 +308,9 @@ final class Films {
 		$runtime = (int) self::meta( $id, 'runtime' );
 		$state   = self::lifecycle( $id );
 		$rows    = Showtimes::for_film( $id, false, false );
-		$facts   = array_filter( array( $rating, $runtime ? $runtime . ' min' : '' ) );
+		$langs   = self::language_info( $id );
+		$facts   = array_filter( array( $rating, $runtime ? $runtime . ' min' : '', self::language_label( $langs, 'en' ) ) );
+		$lang_fr = self::language_label( $langs, 'fr' );
 		$head    = 'coming_soon' === $state ? 'Coming soon to the Empire' : 'Now playing at the Empire';
 		$head_fr = 'coming_soon' === $state ? 'Bientôt à l’Empire' : 'À l’affiche à l’Empire';
 
@@ -291,7 +334,7 @@ final class Films {
 			$lines[] = sprintf( 'Tickets %s, kids and seniors %s, tax included. Grab dinner from our kitchen before the show!', \Empire\Blocks\View::money_short( $general ), \Empire\Blocks\View::money_short( (int) $child ) );
 		}
 		$lines[] = '';
-		$lines[] = $head_fr . ' : ' . self::title( $id, 'fr' );
+		$lines[] = $head_fr . ' : ' . self::title( $id, 'fr' ) . ( $lang_fr ? ' (' . mb_strtolower( $lang_fr ) . ')' : '' );
 		$lines[] = '';
 		$lines[] = get_permalink( $id );
 		$lines[] = '#Cochrane #EmpireTheatre';

@@ -189,7 +189,7 @@ final class SiteBlocks {
 			? View::pill( View::page_url( 'order' ), View::t( 'Order food for pickup' ), 'blue' )
 			: View::pill( View::page_url( 'menu' ), View::t( 'See the menu' ), 'blue' );
 		return '<section ' . Blocks::wrap( 'empire-hero' . ( $img ? '' : ' is-plain' ), $a ) . '>'
-			. ( $img ? View::image( $img, 'full', 'empire-hero__img', array( 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw' ) ) : '' )
+			. ( $img ? View::image( $img, '1536x1536', 'empire-hero__img', array( 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '100vw', 'max_width' => 1536 ) ) : '' )
 			. '<div class="empire-hero__in"><div class="empire-hero__card">'
 			. '<h1 class="empire-hd">' . esc_html( $heading ) . '</h1>'
 			. ( $line ? '<p class="empire-hero__line">' . $line . '</p>' : '' )
@@ -439,7 +439,7 @@ final class SiteBlocks {
 			if ( $photos ) {
 				$out .= '<div class="empire-parties-band__photos">';
 				foreach ( array_slice( $photos, 0, 3 ) as $id ) {
-					$out .= View::image( $id, 'medium_large' );
+					$out .= View::image( $id, 'medium_large', '', array( 'sizes' => '(min-width: 900px) 200px, 33vw', 'max_width' => 768 ) );
 				}
 				$out .= '</div>';
 			}
@@ -448,7 +448,7 @@ final class SiteBlocks {
 		$out = '<div ' . Blocks::wrap( 'empire-parties', $a ) . '><div class="empire-wrap empire-parties__grid">';
 		foreach ( $list as $key => $o ) {
 			$out .= '<article class="empire-card empire-offer empire-offer--' . esc_attr( $key ) . '">'
-				. ( $o['image_id'] ? View::image( $o['image_id'], 'medium_large', 'empire-card__img' ) : '' )
+				. ( $o['image_id'] ? View::image( $o['image_id'], 'medium_large', 'empire-card__img', array( 'sizes' => '(max-width: 700px) 100vw, 400px', 'max_width' => 768 ) ) : '' )
 				. '<div class="empire-card__body"><h2 class="empire-card__title">' . esc_html( $o['title'] ) . '</h2>'
 				. ( $o['text'] ? '<p>' . esc_html( $o['text'] ) . '</p>' : '' )
 				. self::offering_action( $o['action'] ) . '</div></article>';
