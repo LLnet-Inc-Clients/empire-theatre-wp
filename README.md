@@ -8,7 +8,7 @@ Everything the owner changes is structured data, not page layout:
 | Area | What it holds |
 |---|---|
 | Films | Title (EN/FR), synopsis, poster, trailer, rating, runtime, showtimes. Films move from *coming soon* to *now playing* to *ended* by date, on their own. |
-| Menu | Sections, items, sizes, add-ons, dietary labels, sold-out flag, photo, daily specials. A price can stay “Price TBC” until confirmed. |
+| Menu | Sections, items, sizes, add-ons, dietary labels, sold-out flag, photo, daily specials, today’s ice cream flavours. A price can stay “Price TBC” until confirmed. The same data makes a printable, versioned PDF menu in English and French. |
 | Orders | Pickup-only online ordering, pay at pickup. **Built and switched off.** |
 | Site info | Hours (by area, plus holidays), ticket prices, notices, business details, parties page listings. |
 | Live events | Event pages with date, price and ticket link. |
@@ -22,7 +22,7 @@ the owner never touches layout. The owner’s Claude changes the data through Wo
 Start with `empire/get-overview`.
 
 - **Films:** list-films, get-film, add-film, update-film, set-showtimes, set-showtime-status, publish-film, remove-film, get-upload-link, get-facebook-post
-- **Menu:** list-menu, set-menu-price, set-sold-out, save-menu-item, set-daily-special
+- **Menu:** list-menu, set-menu-price, set-sold-out, save-menu-item (with `photo`), set-daily-special, set-flavours, get-menu-pdf
 - **Site:** get-site-info, set-hours, set-holiday-hours, post-notice, clear-notice, set-ticket-price, set-ticket-rules, set-business-info, set-offering, list-events, save-event, get-activity, list-images, set-image-alt
 - **Orders:** list-orders, get-order, accept-order, decline-order, update-order, pause-orders, resume-orders, set-ordering
 - **Developer only:** setup-pages, set-page-french, set-cree-label
@@ -40,11 +40,31 @@ window, menu, order for pickup, parties and more, section heading, privacy polic
 Every block renders on the server in the visitor’s language (`/fr/` prefix for French).
 Moose Cree (`/crm/`) appears only once labels are verified by a fluent speaker.
 
+## Printable menu
+
+`/menu.pdf` and `/fr/menu.pdf` are the menu as a Letter-size PDF, built from the same items as
+`/menu/`: photos, prices before tax and with tax (or “Price TBC”), sizes, add-ons, labels, hours
+and a footer on every page with the date and version (“Menu updated 15 December 2026 ·
+Version 3”). Anyone can download or print it, and it is always the current menu.
+
+- **Version:** `includes/Menu/MenuVersion.php` fingerprints everything the PDF prints. Sold-out
+  flags, daily specials and today’s flavours are not part of it. When the fingerprint changes,
+  the menu gets a new date; it gets a new version number only if the previous version had been
+  downloaded, so a run of edits makes one new version. The file name carries the version
+  (`empire-menu-v3-2026-12-15.pdf`, `menu-empire-v3-…` in French).
+- **Build:** `includes/Menu/MenuPdf.php` renders with Dompdf when a PDF is first asked for, and in
+  the background after a change, and stores it in `uploads/empire-menu/`. A plugin update
+  rebuilds it without a new version number.
+- **Dompdf** is bundled in `plugin/empire/vendor/` (committed, because the release zip ships
+  the folder as is) and loaded only to build a PDF. Rebuild it with `./bin/vendor.sh`, which
+  installs from `composer.lock` and drops what the zip doesn’t need (tests, docs, the DejaVu
+  fonts). The PDF fonts are subset Inter and Archivo Black in `assets/fonts/pdf/`.
+
 ## Feeds and SEO
 
 - JSON-LD: MovieTheater + Restaurant, Movie + ScreeningEvent, Menu, Event.
 - Meta description and Open Graph on every page; alt text fallback on every image.
-- `/showtimes.json`, `/showtimes.ics`, `/llms.txt`, and per-showtime `.ics` files.
+- `/showtimes.json`, `/showtimes.ics`, `/llms.txt`, `/menu.pdf`, and per-showtime `.ics` files.
 - Menu items stay out of the sitemap; `/order-desk/` is kept out of search.
 
 ## Ordering (off by default)

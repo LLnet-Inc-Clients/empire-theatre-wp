@@ -9,6 +9,8 @@
 namespace Empire\Blocks;
 
 use Empire\Menu\Menu;
+use Empire\Menu\MenuPdf;
+use Empire\Menu\MenuVersion;
 use Empire\Menu\MenuType;
 use Empire\Orders\Orders;
 use Empire\Settings;
@@ -87,6 +89,39 @@ final class MenuBlocks {
 
 	private static function photo( array $i, string $class, string $size = 'medium_large' ): string {
 		return $i['photo_id'] ? View::image( (int) $i['photo_id'], $size, $class, array( 'alt' => trim( (string) get_post_meta( (int) $i['photo_id'], '_wp_attachment_image_alt', true ) ) ?: self::name( $i ) ) ) : '';
+	}
+
+	/** "Extras: Cheese +$1.50, Bacon +$2.00", as on the printed menu. */
+	private static function options_html( array $i ): string {
+		$out = '';
+		foreach ( (array) $i['options'] as $g ) {
+			$choices = array();
+			foreach ( (array) ( $g['choices'] ?? array() ) as $c ) {
+				$label     = 'fr' === View::lang() && ! empty( $c['label_fr'] ) ? $c['label_fr'] : (string) $c['label'];
+				$choices[] = esc_html( $label ) . ( ! empty( $c['price_cents'] ) && self::price_public( $i ) ? ' +' . esc_html( View::money( (int) $c['price_cents'] ) ) : '' );
+			}
+			if ( $choices ) {
+				$glabel = 'fr' === View::lang() && ! empty( $g['label_fr'] ) ? $g['label_fr'] : (string) ( $g['label'] ?? '' );
+				$out   .= '<p class="empire-item__opts">' . ( $glabel ? '<b>' . esc_html( $glabel ) . ':</b> ' : '' ) . implode( ', ', $choices ) . '</p>';
+			}
+		}
+		return $out;
+	}
+
+	/** Today's flavours as chips, or a line asking to ask at the window. */
+	public static function flavours_html( bool $ask_when_empty = true ): string {
+		$list = Menu::flavours();
+		if ( ! $list ) {
+			return $ask_when_empty ? '<p class="empire-flavours is-empty">' . View::e( 'Ask about today’s flavours.' ) . '</p>' : '';
+		}
+		$chips = '';
+		foreach ( $list as $f ) {
+			$chips .= '<li class="empire-chip">' . esc_html( 'fr' === View::lang() && $f['name_fr'] ? $f['name_fr'] : $f['name'] ) . '</li>';
+		}
+		$at = \Empire\Util\Time::parse( Menu::flavours_updated() );
+		return '<div class="empire-flavours"><p><b>' . View::e( 'Today’s flavours' ) . '</b>'
+			. ( $at ? ' <small class="empire-muted">' . esc_html( sprintf( View::t( 'Flavours as of %s' ), View::date_short( $at ) ) ) . '</small>' : '' )
+			. '</p><ul>' . $chips . '</ul></div>';
 	}
 
 	/** Order button, or the phone number while online ordering is off. */
@@ -171,9 +206,10 @@ final class MenuBlocks {
 			. ( $img ? View::image( $img, 'large', 'empire-icecream__img', array( 'sizes' => '(max-width: 700px) 100vw, 360px', 'max_width' => 1024 ) ) : '' )
 			. '<div class="empire-stack">'
 			. '<p class="empire-eyebrow is-red">' . View::e( 'At the ice cream window' ) . '</p>'
-			. '<h2 class="empire-hd empire-h2">' . View::e( 'Soft serve, sundaes & slushies' ) . '</h2>'
+			. '<h2 class="empire-hd empire-h2">' . View::e( 'Ice cream, sundaes & shakes' ) . '</h2>'
 			. ( $note ? '<p class="empire-lead empire-muted">' . esc_html( $note ) . '</p>' : '' )
 			. ( $hrs ? '<p>' . esc_html( $hrs ) . '</p>' : '' )
+			. self::flavours_html( false )
 			. '<p><a href="' . esc_url( View::page_url( 'menu' ) . '#icecream' ) . '"><b>' . View::e( 'Flavours and prices' ) . '</b></a></p>'
 			. '</div></div></div></section>';
 	}
@@ -183,6 +219,12 @@ final class MenuBlocks {
 		$sections = array_values( array_filter( Menu::sections( $only ), static fn( $s ) => (bool) $s['items'] ) );
 		$out      = '<div ' . Blocks::wrap( 'empire-menu', $a ) . '>';
 		if ( ! $only ) {
+			$v    = MenuVersion::sync();
+			$pdf  = MenuPdf::url( View::lang() );
+			$out .= '<div class="empire-menu__bar"><div class="empire-row">'
+				. View::pill( $pdf, View::t( 'Download the menu (PDF)' ), 'red', array( 'download' => MenuPdf::filename( View::lang(), $v ), 'type' => 'application/pdf' ) )
+				. View::pill( $pdf, View::t( 'Print the menu' ), 'outline', array( 'target' => '_blank', 'rel' => 'noopener', 'type' => 'application/pdf' ) )
+				. '</div><p class="empire-small empire-muted">' . esc_html( sprintf( View::t( 'Updated %1$s · Version %2$d' ), MenuVersion::date_label( View::lang(), $v ), (int) $v['n'] ) ) . '</p></div>';
 			$out .= self::specials_html();
 			if ( count( $sections ) > 1 ) {
 				$out .= '<nav class="empire-menu__toc" aria-label="' . esc_attr( View::t( 'Menu sections' ) ) . '"><ul>';
@@ -198,15 +240,21 @@ final class MenuBlocks {
 		foreach ( $sections as $s ) {
 			$note = 'fr' === View::lang() && $s['note_fr'] ? $s['note_fr'] : $s['note'];
 			$out .= '<section class="empire-menu__section" id="' . esc_attr( $s['slug'] ) . '" aria-labelledby="empire-m-' . esc_attr( $s['slug'] ) . '">'
-				. '<h2 class="empire-hd empire-h2" id="empire-m-' . esc_attr( $s['slug'] ) . '">' . esc_html( self::section_name( $s ) ) . '</h2>'
-				. ( $note ? '<p class="empire-muted">' . esc_html( $note ) . '</p>' : '' ) . '<ul class="empire-menu__items">';
+				. '<h2 class="empire-hd empire-menu__hd" id="empire-m-' . esc_attr( $s['slug'] ) . '">' . esc_html( self::section_name( $s ) ) . '</h2>'
+				. ( $note ? '<p class="empire-muted empire-menu__note">' . esc_html( $note ) . '</p>' : '' )
+				. ( 'icecream' === $s['slug'] ? self::flavours_html() : '' )
+				. '<ul class="empire-menu__items">';
 			foreach ( $s['items'] as $i ) {
-				$desc = self::desc( $i );
-				$out .= '<li class="empire-item' . ( $i['sold_out'] ? ' is-soldout' : '' ) . '">'
-					. self::photo( $i, 'empire-item__img', 'thumbnail' )
-					. '<div class="empire-item__text"><h3 class="empire-item__name">' . esc_html( self::name( $i ) ) . '</h3>' . self::labels_html( $i )
-					. ( $desc ? '<p class="empire-small empire-muted">' . esc_html( $desc ) . '</p>' : '' ) . '</div>'
-					. '<div class="empire-item__price">' . self::price_html( $i ) . '</div></li>';
+				$desc  = self::desc( $i );
+				$photo = $i['photo_id'] ? View::image( (int) $i['photo_id'], 'medium', 'empire-item__img', array( 'alt' => trim( (string) get_post_meta( (int) $i['photo_id'], '_wp_attachment_image_alt', true ) ) ?: self::name( $i ), 'sizes' => '(max-width: 600px) 88px, 112px', 'max_width' => 300 ) ) : '';
+				$out  .= '<li class="empire-item' . ( $photo ? ' has-photo' : '' ) . ( $i['sold_out'] ? ' is-soldout' : '' ) . '">'
+					. $photo
+					. '<div class="empire-item__text"><div class="empire-item__line"><h3 class="empire-item__name">' . esc_html( self::name( $i ) ) . '</h3>'
+					. '<span class="empire-item__dots" aria-hidden="true"></span>'
+					. '<div class="empire-item__price">' . self::price_html( $i ) . '</div></div>'
+					. self::labels_html( $i )
+					. ( $desc ? '<p class="empire-item__desc">' . esc_html( $desc ) . '</p>' : '' )
+					. self::options_html( $i ) . '</div></li>';
 			}
 			$out .= '</ul></section>';
 		}

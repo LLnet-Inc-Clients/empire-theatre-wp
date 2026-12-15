@@ -335,6 +335,7 @@ final class Feeds {
 		$out[] = '';
 		$out[] = '- [Showtimes JSON, next 14 days](' . self::url( 'json' ) . ')';
 		$out[] = '- [Showtimes calendar (.ics)](' . self::url( 'ics' ) . ')';
+		$out[] = '- [Printable menu, PDF (English)](' . \Empire\Menu\MenuPdf::url( 'en' ) . '), [French](' . \Empire\Menu\MenuPdf::url( 'fr' ) . ')';
 		$out[] = '- [Sitemap](' . home_url( '/wp-sitemap.xml' ) . ')';
 		return implode( "\n", $out ) . "\n";
 	}

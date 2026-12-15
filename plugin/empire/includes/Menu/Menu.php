@@ -17,6 +17,35 @@ final class Menu {
 
 	public const SPECIAL_KINDS = array( 'soup', 'dessert', 'special' );
 
+	/** Today's flavours stop showing this many days after their last update. */
+	public const FLAVOURS_DAYS = 14;
+
+	/** The flavours list, or [] when none was set in the last FLAVOURS_DAYS days. Each: { name, name_fr }. */
+	public static function flavours(): array {
+		$f = (array) Settings::get( 'flavours', array() );
+		if ( empty( $f['items'] ) || empty( $f['updated'] ) ) {
+			return array();
+		}
+		$at = Time::parse( (string) $f['updated'] );
+		return $at && $at > Time::now()->modify( '-' . self::FLAVOURS_DAYS . ' days' ) ? (array) $f['items'] : array();
+	}
+
+	public static function flavours_updated(): string {
+		return (string) ( ( (array) Settings::get( 'flavours', array() ) )['updated'] ?? '' );
+	}
+
+	public static function set_flavours( array $list ): array {
+		$items = array();
+		foreach ( $list as $f ) {
+			$name = sanitize_text_field( is_array( $f ) ? (string) ( $f['name'] ?? '' ) : (string) $f );
+			if ( '' !== $name ) {
+				$items[] = array( 'name' => $name, 'name_fr' => sanitize_text_field( is_array( $f ) ? (string) ( $f['name_fr'] ?? '' ) : '' ) );
+			}
+		}
+		Settings::set( 'flavours', array( 'items' => $items, 'updated' => $items ? Time::now()->format( 'Y-m-d H:i' ) : '' ) );
+		return $items;
+	}
+
 	public static function meta( int $id, string $key ) {
 		return get_post_meta( $id, '_empire_' . $key, true );
 	}
@@ -216,6 +245,16 @@ final class Menu {
 		if ( isset( $in['labels'] ) ) {
 			$slugs = array_values( array_intersect( array_map( 'sanitize_title', (array) $in['labels'] ), array_keys( MenuType::LABELS ) ) );
 			wp_set_post_terms( $id, $slugs, MenuType::LABEL );
+		}
+		if ( isset( $in['photo'] ) ) {
+			$photo = (int) $in['photo'];
+			if ( 0 === $photo ) {
+				delete_post_thumbnail( $id );
+			} elseif ( \Empire\ImageAlt::is_image( $photo ) ) {
+				set_post_thumbnail( $id, $photo );
+			} else {
+				return new \WP_Error( 'empire_not_image', 'Photo ' . $photo . ' is not an image in the media library.' );
+			}
 		}
 		return $id;
 	}
