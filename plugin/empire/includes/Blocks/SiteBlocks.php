@@ -81,6 +81,9 @@ final class SiteBlocks {
 		if ( ! empty( $b['donate_url'] ) ) {
 			$links[] = '<a href="' . esc_url( $b['donate_url'] ) . '" rel="noopener">' . View::e( 'Help keep movies in northern Ontario: donate' ) . '</a>';
 		}
+		if ( self::has_story() ) {
+			$links[] = '<a href="' . esc_url( View::page_url( 'story' ) ) . '">' . View::e( 'Our story' ) . '</a>';
+		}
 		$privacy = get_privacy_policy_url();
 		if ( $privacy ) {
 			$links[] = '<a href="' . esc_url( I18n::url( $privacy ) ) . '">' . View::e( 'Privacy' ) . '</a>';
@@ -348,14 +351,91 @@ final class SiteBlocks {
 		} else {
 			$today = '<p>' . esc_html( sprintf( View::t( 'Call %s for today’s hours.' ), $b['phone'] ) ) . '</p>';
 		}
+		$img = (int) ( $a['imageId'] ?? 0 );
 		return '<div ' . Blocks::wrap( 'empire-visit empire-stack', $a ) . '>'
+			. ( $img ? View::image( $img, 'large', 'empire-visit__img', array( 'sizes' => '(max-width: 800px) 100vw, 760px', 'max_width' => 1024 ) ) : '' )
 			. ( ( $a['heading'] ?? true ) ? '<h2 class="empire-hd empire-h2">' . View::e( 'Visit' ) . '</h2>' : '' )
 			. '<p class="empire-lead">' . esc_html( $addr['street'] . ', ' . $addr['city'] . ', Ontario ' . $addr['postal'] ) . '</p>'
 			. '<p class="empire-lead"><a href="' . esc_url( View::tel() ) . '">' . esc_html( $b['phone'] ) . '</a></p>'
 			. $today
 			. '<p class="empire-muted">' . View::e( 'Eat in (limited seating) or take out.' ) . '<br>' . View::e( 'Cash, debit, Visa, Mastercard and tap.' ) . '</p>'
 			. '<div class="empire-row">' . View::pill( 'https://www.google.com/maps/search/?api=1&query=' . $q, View::t( 'Get directions' ), 'red', array( 'rel' => 'noopener' ) ) . '</div>'
+			. ( $img && self::has_story() ? '<p><a href="' . esc_url( View::page_url( 'story' ) ) . '"><b>' . View::e( 'Here since 1954: read our story' ) . '</b></a></p>' : '' )
 			. '</div>';
+	}
+
+	/* ----------------------------------------------------------------- story */
+
+	private static function has_story(): bool {
+		return '' !== trim( (string) Settings::get( 'story.body', '' ) );
+	}
+
+	/** Paragraphs separated by blank lines, single line breaks kept. */
+	private static function paragraphs( string $text ): string {
+		$out = '';
+		foreach ( preg_split( '/\R\s*\R/u', trim( $text ) ) as $p ) {
+			if ( '' !== trim( $p ) ) {
+				$out .= '<p>' . nl2br( esc_html( trim( $p ) ), false ) . '</p>';
+			}
+		}
+		return $out;
+	}
+
+	public static function story( array $a ): string {
+		$s    = (array) Settings::get( 'story', array() );
+		$fr   = 'fr' === View::lang();
+		$pick = static fn( string $k ): string => (string) ( $fr && ! empty( $s[ $k . '_fr' ] ) ? $s[ $k . '_fr' ] : ( $s[ $k ] ?? '' ) );
+		$body = $pick( 'body' );
+		if ( '' === trim( $body ) ) {
+			return '';
+		}
+		$img   = (int) ( $s['image_id'] ?? 0 );
+		$intro = $pick( 'intro' );
+		$title = $pick( 'title' );
+		$today = $pick( 'today' );
+		$byline = array();
+		if ( ! empty( $s['credit'] ) ) {
+			$byline[] = esc_html( sprintf( View::t( 'By %s' ), $s['credit'] ) );
+		}
+		if ( ! $fr && ! empty( $s['body_fr'] ) ) {
+			$byline[] = esc_html( View::t( 'Translated from the French.' ) ) . ' <a href="' . esc_url( View::page_url( 'story', 'fr' ) ) . '" hreflang="fr" lang="fr">Lire l’original en français</a>';
+		}
+		$out = '<div ' . Blocks::wrap( 'empire-story', $a ) . '>'
+			. '<div class="empire-story__lead' . ( $img ? '' : ' is-plain' ) . '">'
+			. ( $img ? View::image( $img, 'large', 'empire-story__img', array( 'sizes' => '(max-width: 800px) 100vw, 560px', 'max_width' => 1024, 'fetchpriority' => 'high' ) ) : '' )
+			. '<div class="empire-stack"><p class="empire-eyebrow is-red">' . View::e( 'Since 1954' ) . '</p>'
+			. ( $intro ? '<div class="empire-lead">' . self::paragraphs( $intro ) . '</div>' : '' ) . '</div></div>'
+			. '<article class="empire-story__article">'
+			. ( $title ? '<h2 class="empire-hd empire-h2">' . esc_html( $title ) . '</h2>' : '' )
+			. ( $byline ? '<p class="empire-muted empire-story__byline">' . implode( ' · ', $byline ) . '</p>' : '' )
+			. self::paragraphs( $body ) . '</article>';
+		if ( $today ) {
+			$out .= '<section class="empire-story__today"><h2 class="empire-hd empire-h2">' . View::e( 'The Empire today' ) . '</h2>' . self::paragraphs( $today ) . '</section>';
+		}
+		$gallery = array_filter( array_map( 'intval', (array) ( $s['gallery'] ?? array() ) ) );
+		if ( $gallery ) {
+			$out .= '<div class="empire-story__gallery">';
+			foreach ( $gallery as $id ) {
+				$out .= View::image( $id, 'medium_large', '', array( 'sizes' => '(max-width: 700px) 100vw, 360px', 'max_width' => 768, 'loading' => 'lazy' ) );
+			}
+			$out .= '</div>';
+		}
+		$scans = array_filter( array_map( 'intval', (array) ( $s['scans'] ?? array() ) ) );
+		if ( $scans ) {
+			$out .= '<section class="empire-story__scans"><h2 class="empire-hd empire-h3">' . View::e( 'The original article' ) . '</h2><ul>';
+			$n = 0;
+			foreach ( $scans as $id ) {
+				$url = wp_get_attachment_url( $id );
+				if ( ! $url ) {
+					continue;
+				}
+				++$n;
+				$out .= '<li><a href="' . esc_url( $url ) . '" lang="fr">' . View::image( $id, 'medium', '', array( 'sizes' => '180px', 'max_width' => 300, 'loading' => 'lazy' ) )
+					. '<span>' . esc_html( sprintf( View::t( 'Page %d (French)' ), $n ) ) . '</span></a></li>';
+			}
+			$out .= '</ul></section>';
+		}
+		return $out . '</div>';
 	}
 
 	public static function hours( array $a ): string {

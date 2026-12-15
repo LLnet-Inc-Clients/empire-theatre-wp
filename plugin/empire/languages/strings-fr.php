@@ -253,4 +253,11 @@ return array(
 	'Today’s flavours'                             => 'Saveurs du jour',
 	'Ask about today’s flavours.'                  => 'Demandez les saveurs du jour.',
 	'Flavours as of %s'                            => 'Saveurs en date du %s',
+	'Our story'                                    => 'Notre histoire',
+	'Since 1954'                                   => 'Depuis 1954',
+	'By %s'                                        => 'Par %s',
+	'The Empire today'                             => 'L’Empire aujourd’hui',
+	'The original article'                         => 'L’article original',
+	'Page %d (French)'                             => 'Page %d (en français)',
+	'Here since 1954: read our story'              => 'Ici depuis 1954 : lisez notre histoire',
 );

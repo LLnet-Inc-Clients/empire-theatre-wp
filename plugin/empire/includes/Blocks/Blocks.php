@@ -68,7 +68,17 @@ final class Blocks {
 			'events'            => array( 'Live events', 'All upcoming live events.', array( $s, 'events' ), array(), 'tickets-alt' ),
 			'event-details'     => array( 'Event details', 'One live event (used on event pages).', array( $s, 'event_details' ), array( 'eventId' => array( 'type' => 'number', 'default' => 0 ) ), 'tickets-alt' ),
 			'ticket-prices'     => array( 'Ticket prices', 'Ticket prices before tax and with HST.', array( $s, 'tickets' ), array( 'heading' => array( 'type' => 'boolean', 'default' => true ) ), 'money-alt' ),
-			'visit'             => array( 'Visit us', 'Address, phone, hours, payment and directions.', array( $s, 'visit' ), array( 'heading' => array( 'type' => 'boolean', 'default' => true ) ), 'location' ),
+			'visit'             => array(
+				'Visit us',
+				'Address, phone, hours, payment and directions.',
+				array( $s, 'visit' ),
+				array(
+					'heading' => array( 'type' => 'boolean', 'default' => true ),
+					'imageId' => array( 'type' => 'number', 'default' => 0 ),
+				),
+				'location',
+			),
+			'story'             => array( 'Our story', 'The history of the Empire, in the visitor’s language, with photos and the original article.', array( $s, 'story' ), array(), 'book' ),
 			'hours'             => array(
 				'Opening hours',
 				'The next seven days, including holiday hours.',
