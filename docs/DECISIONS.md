@@ -4,7 +4,7 @@
 
 | Topic | Decision |
 |---|---|
-| Source | Public repo `LLnet-Inc-Clients/empire-theatre-wp`, GPL-2.0-or-later. Releases built by GitHub Actions on `v*` tags. |
+| Source | Public repo `LLnet-Inc-Clients/empire-theatre-wp`, GPL-2.0-or-later. Releases built by GitHub Actions: a merge to `main` carrying a new plugin version tags `v<version>` and publishes the release (decided 2026-12-15, because Claude’s session can push only its own branch, not tags or `main`). A `v*` tag pushed by hand still works. |
 | Shipping | A real plugin installed with `wp_install_plugin` from the release asset, activated on new.empirecochrane.ca only. No Code Tools, no snippets, nothing network-wide, no wp-config changes. |
 | Design | Direction **B, “Main Street”**: red, blue, pink and gold, Archivo Black headings, Inter body, checkered strip. Fonts are self-hosted. |
 | Pages | Built from Empire blocks by `empire/setup-pages`; the owner never edits layout. Page templates `empire-home` and `empire-page` come from the plugin. The theme’s header and footer parts are replaced with the Empire header and footer. |
@@ -80,7 +80,7 @@ How: a small `Redirects` class in the plugin, hooked on `template_redirect`, act
 
 Launch-day steps:
 
-1. Done 2026-12-15: plugin 0.1.1 installed on new.empirecochrane.ca, built with `bin/build-zip.sh` from commit e6a40fc (sha256 e4e9de63…ee2c6) and installed from the media library (item 69), as 0.1.0 was. Then 0.1.2 (film language field) from commit 243fa0b (sha256 82477647…b960bab, media item 81), tested the same day: every page and its /fr/ version 200 with no PHP errors, feeds OK. Then 0.1.3 (poster `sizes`) from commit c07069d (sha256 950860aa…bb61f7, media item 85). Then 0.1.4 (WebP) from commit a1facbd (sha256 068f6f9d…ecbc0, media item 86). Tags `v0.1.1` (on e6a40fc), `v0.1.2` (on 243fa0b), `v0.1.3` (on c07069d) and `v0.1.4` (on a1facbd) still need pushing by a developer, so GitHub has releases for them: Claude’s session can push only its own branch, and GitHub refused both the tag push and the update to `main`.
+1. Done 2026-12-15: plugin 0.1.1 installed on new.empirecochrane.ca, built with `bin/build-zip.sh` from commit e6a40fc (sha256 e4e9de63…ee2c6) and installed from the media library (item 69), as 0.1.0 was. Then 0.1.2 (film language field) from commit 243fa0b (sha256 82477647…b960bab, media item 81), tested the same day: every page and its /fr/ version 200 with no PHP errors, feeds OK. Then 0.1.3 (poster `sizes`) from commit c07069d (sha256 950860aa…bb61f7, media item 85). Then 0.1.4 (WebP) from commit a1facbd (sha256 068f6f9d…ecbc0, media item 86). Releases: merging the branch’s pull request into `main` publishes `v0.1.4`, tagged on the merge. 0.1.1–0.1.3 get no release; 0.1.4 replaces them.
 2. Move the domain: the old site to an archive address, then empirecochrane.ca onto the new site. This is a Network Admin › Sites change, outside what Claude may touch: the developer does it.
 3. Check each old URL returns 301 to the right page, the new pages return 200, and `/showtimes.json`, `/showtimes.ics` and `/llms.txt` answer on the new domain.
 4. Known gap: old image links (`/wp-content/uploads/sites/2/…`, shared on Facebook) are served by the web server, not WordPress, so they 404 after the move. Low priority.

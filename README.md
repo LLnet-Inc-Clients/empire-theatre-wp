@@ -64,8 +64,10 @@ only on click. The privacy page block states exactly this.
 
 ## Install and update
 
-Releases are built by GitHub Actions when a `v*` tag is pushed: the zip is attached to the
-release as `empire.zip`.
+Releases are built by GitHub Actions: bump the version in `plugin/empire/empire.php` (the
+header and `EMPIRE_VERSION`), merge to `main`, and the workflow tags `v<version>` and publishes
+a release with the zip attached as `empire.zip` and `empire-<version>.zip`. A version that
+already has a release is skipped. Pushing a `v*` tag by hand works too.
 
 ```bash
 ./bin/build-zip.sh
