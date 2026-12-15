@@ -130,6 +130,9 @@ final class Head {
 		$image = '';
 		if ( is_singular() && has_post_thumbnail() ) {
 			$image = (string) get_the_post_thumbnail_url( null, 'large' );
+			if ( str_ends_with( strtolower( $image ), '.webp' ) ) { // Not every app shows WebP in link previews: share the original JPEG.
+				$image = (string) wp_get_attachment_url( (int) get_post_thumbnail_id() );
+			}
 		} elseif ( function_exists( 'get_site_icon_url' ) ) {
 			$image = (string) get_site_icon_url( 512 );
 		}
