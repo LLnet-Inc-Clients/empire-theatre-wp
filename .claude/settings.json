@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "mcp__Empirecochrane_MCP"
+      "mcp__Empirecochrane_MCP",
+      "mcp__Empirecochrane_MCP__*"
     ]
   }
 }
