@@ -19,7 +19,7 @@
 | Bookings | Data model now (booking requests table, kinds); calendar later. |
 | Sign-ups | Double opt-in for “tell me when it opens”. |
 | Privacy | Order contact details erased after 180 days; spent sign-ups deleted after 30 days. Trailers load from YouTube only on click, with the poster as the cover. |
-| Images | Bring over only images used on current pages. No menu photos yet. |
+| Images | Bring over only images used on current pages. No menu photos yet. Sizes WordPress generates from a JPEG are WebP at quality 70 (plugin 0.1.4, 2026-12-15). The original upload stays JPEG and is used for link previews (`og:image`), because not every app shows WebP there. |
 | Parties page | Text taken from the old home page (“One of a kind gaming experience”, “Help us continue to provide entertainment for northern Ontario”). GoFundMe link carried over: https://gofund.me/6d8ed176. |
 
 ## Open items (need the owner)
@@ -59,7 +59,7 @@ Set up later:
 - [ ] **January films** — the old Coming Soon page has three posters for January and no titles; enter them once the owner names them.
 - [x] **301 redirects** — in plugin 0.1.1 (`includes/Redirects.php`), installed on new.empirecochrane.ca 2026-12-15 and tested: all four old paths, the /fr/ versions, no trailing slash and capitals answer 301 to the right page; unknown paths stay 404. On launch day, recheck them on empirecochrane.ca.
 - [x] Site timezone is America/Toronto (checked 2026-12-15).
-- [x] **Home page weight under 500 KB.** Measured 2026-12-15 in a browser, scrolled to the bottom, with the five photos, on 0.1.1 after regenerating images 19–36 at quality 70: 312 KB on a standard screen, 403 KB on a retina desktop, 426 KB on an iPhone (on 0.1.0 it was 627–629 KB on those two). Recheck whenever a photo is added to the home page. **Over again since 2026-12-15:** with the Avengers poster in the home page’s film feature, it is 440 KB on a standard screen, 531 KB on a retina desktop and 554 KB on an iPhone. The largest files are the hero (123 KB), the page HTML (73 KB) and the poster (72 KB, already the 768 px size; 0.1.3 added the right `sizes` to posters). Options: generate WebP instead of JPEG (about 30% smaller), or add a 600 px poster size.
+- [x] **Home page weight under 500 KB.** Measured 2026-12-15 in a browser, scrolled to the bottom, with the five photos, on 0.1.1 after regenerating images 19–36 at quality 70: 312 KB on a standard screen, 403 KB on a retina desktop, 426 KB on an iPhone (on 0.1.0 it was 627–629 KB on those two). Recheck whenever a photo is added to the home page. With the Avengers poster added it went over (531 KB retina, 554 KB iPhone). It is back under since 0.1.4 switched generated sizes to WebP and images 19–36 and the poster (84) were regenerated, 2026-12-15: 347 KB standard screen, 405 KB retina desktop, 416 KB iPhone. Largest files now: hero 80 KB, page HTML 73 KB, poster 47 KB.
 - [ ] Rename the site from “Empire Theatre Cochrane (redesign)” to “Empire Theatre Cochrane”.
 - [ ] If the site sits behind a proxy or CDN, every visitor can share one IP address and trip the order rate limit; check `REMOTE_ADDR` on the live server.
 
@@ -80,7 +80,7 @@ How: a small `Redirects` class in the plugin, hooked on `template_redirect`, act
 
 Launch-day steps:
 
-1. Done 2026-12-15: plugin 0.1.1 installed on new.empirecochrane.ca, built with `bin/build-zip.sh` from commit e6a40fc (sha256 e4e9de63…ee2c6) and installed from the media library (item 69), as 0.1.0 was. Then 0.1.2 (film language field) from commit 243fa0b (sha256 82477647…b960bab, media item 81), tested the same day: every page and its /fr/ version 200 with no PHP errors, feeds OK. Then 0.1.3 (poster `sizes`) from commit c07069d (sha256 950860aa…bb61f7, media item 85). Tags `v0.1.1` (on e6a40fc), `v0.1.2` (on 243fa0b) and `v0.1.3` (on c07069d) still need pushing by a developer, so GitHub has releases for them: Claude’s session can push only its own branch, and GitHub refused both the tag push and the update to `main`.
+1. Done 2026-12-15: plugin 0.1.1 installed on new.empirecochrane.ca, built with `bin/build-zip.sh` from commit e6a40fc (sha256 e4e9de63…ee2c6) and installed from the media library (item 69), as 0.1.0 was. Then 0.1.2 (film language field) from commit 243fa0b (sha256 82477647…b960bab, media item 81), tested the same day: every page and its /fr/ version 200 with no PHP errors, feeds OK. Then 0.1.3 (poster `sizes`) from commit c07069d (sha256 950860aa…bb61f7, media item 85). Then 0.1.4 (WebP) from commit a1facbd (sha256 068f6f9d…ecbc0, media item 86). Tags `v0.1.1` (on e6a40fc), `v0.1.2` (on 243fa0b), `v0.1.3` (on c07069d) and `v0.1.4` (on a1facbd) still need pushing by a developer, so GitHub has releases for them: Claude’s session can push only its own branch, and GitHub refused both the tag push and the update to `main`.
 2. Move the domain: the old site to an archive address, then empirecochrane.ca onto the new site. This is a Network Admin › Sites change, outside what Claude may touch: the developer does it.
 3. Check each old URL returns 301 to the right page, the new pages return 200, and `/showtimes.json`, `/showtimes.ics` and `/llms.txt` answer on the new domain.
 4. Known gap: old image links (`/wp-content/uploads/sites/2/…`, shared on Facebook) are served by the web server, not WordPress, so they 404 after the move. Low priority.
