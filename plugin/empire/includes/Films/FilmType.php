@@ -48,6 +48,38 @@ final class FilmType {
 	 */
 	public const LANGUAGES = array( 'en', 'fr', 'crm', 'other' );
 
+	/**
+	 * French (Canada) names for common genres, keyed by lower-case English
+	 * name. A genre term's `_empire_name_fr` meta overrides these; a genre in
+	 * neither shows in English.
+	 */
+	public const GENRES_FR = array(
+		'action'          => 'Action',
+		'adventure'       => 'Aventure',
+		'animation'       => 'Animation',
+		'biography'       => 'Biographie',
+		'comedy'          => 'Comédie',
+		'crime'           => 'Policier',
+		'documentary'     => 'Documentaire',
+		'drama'           => 'Drame',
+		'family'          => 'Famille',
+		'fantasy'         => 'Fantastique',
+		'history'         => 'Historique',
+		'horror'          => 'Horreur',
+		'music'           => 'Musique',
+		'musical'         => 'Comédie musicale',
+		'mystery'         => 'Mystère',
+		'romance'         => 'Romance',
+		'science fiction' => 'Science-fiction',
+		'sci-fi'          => 'Science-fiction',
+		'sport'           => 'Sport',
+		'sports'          => 'Sport',
+		'thriller'        => 'Suspense',
+		'war'             => 'Guerre',
+		'western'         => 'Western',
+		'superhero'       => 'Superhéros',
+	);
+
 	public static function register(): void {
 		add_action( 'init', array( self::class, 'init' ) );
 	}
@@ -90,6 +122,8 @@ final class FilmType {
 				'hierarchical'      => false,
 			)
 		);
+
+		register_term_meta( self::GENRE, '_empire_name_fr', array( 'type' => 'string', 'single' => true, 'show_in_rest' => true ) );
 
 		foreach ( self::FIELDS as $key => [ $type, $desc ] ) {
 			register_post_meta(

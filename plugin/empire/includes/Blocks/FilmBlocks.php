@@ -41,7 +41,7 @@ final class FilmBlocks {
 			$bits[] = self::runtime( $f['runtime'] );
 		}
 		if ( $f['genres'] ) {
-			$bits[] = implode( ', ', $f['genres'] );
+			$bits[] = implode( ', ', array_map( static fn( $g ) => Films::genre_name( (string) $g, View::lang() ), $f['genres'] ) );
 		}
 		$language = Films::language_label( $f, View::lang() );
 		if ( $language ) {
