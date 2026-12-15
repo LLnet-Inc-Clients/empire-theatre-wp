@@ -206,7 +206,7 @@ final class MenuBlocks {
 			. ( $img ? View::image( $img, 'large', 'empire-icecream__img', array( 'sizes' => '(max-width: 700px) 100vw, 360px', 'max_width' => 1024 ) ) : '' )
 			. '<div class="empire-stack">'
 			. '<p class="empire-eyebrow is-red">' . View::e( 'At the ice cream window' ) . '</p>'
-			. '<h2 class="empire-hd empire-h2">' . View::e( 'Soft serve, sundaes & slushies' ) . '</h2>'
+			. '<h2 class="empire-hd empire-h2">' . View::e( 'Ice cream, sundaes & shakes' ) . '</h2>'
 			. ( $note ? '<p class="empire-lead empire-muted">' . esc_html( $note ) . '</p>' : '' )
 			. ( $hrs ? '<p>' . esc_html( $hrs ) . '</p>' : '' )
 			. self::flavours_html( false )

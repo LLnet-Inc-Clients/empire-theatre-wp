@@ -133,7 +133,7 @@ return array(
 	'Ready in about %d min'     => 'Prêt en environ %d min',
 	'Also on the menu:'         => 'Aussi au menu :',
 	'At the ice cream window'   => 'Au comptoir de crème glacée',
-	'Soft serve, sundaes & slushies' => 'Crème molle, sundaes et slush',
+	'Ice cream, sundaes & shakes' => 'Crème glacée, coupes glacées et laits frappés',
 	'Flavours and prices'       => 'Saveurs et prix',
 	'Menu sections'             => 'Sections du menu',
 	'Soup of the day'           => 'Soupe du jour',
